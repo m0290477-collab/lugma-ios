@@ -67,7 +67,7 @@ struct ScanScreen: View {
             if scan.isLive {
                 CameraPreview(session: scan.engine.session).ignoresSafeArea()
             } else if Launch.demo, let sample = ImageTools.sample("sample_food") {
-                Image(uiImage: sample).resizable().scaledToFill().ignoresSafeArea()
+                FillImage(image: sample).ignoresSafeArea()
             } else {
                 CameraUnavailable(state: scan.state)
             }

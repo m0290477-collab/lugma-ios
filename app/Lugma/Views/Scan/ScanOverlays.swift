@@ -252,9 +252,10 @@ struct AnalyzingView: View {
     var body: some View {
         ZStack {
             if let image {
-                Image(uiImage: image).resizable().scaledToFill().ignoresSafeArea()
-                    .overlay(Color.black.opacity(0.35).ignoresSafeArea())
+                FillImage(image: image)
+                    .overlay(Color.black.opacity(0.35))
                     .blur(radius: 2)
+                    .ignoresSafeArea()
             } else {
                 LinearGradient(colors: [Color(hex: 0x2A1C0E), .black], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             }

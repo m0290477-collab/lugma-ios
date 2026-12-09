@@ -55,7 +55,17 @@ enum AIClient {
         return try await generate(prompt: Prompts.text(text), images: [])
     }
 
+    /// One automatic retry when the proxy or Gemini is momentarily busy.
     private static func generate(prompt: String, images: [String]) async throws -> FoodItem {
+        do {
+            return try await generateOnce(prompt: prompt, images: images)
+        } catch AIError.busy {
+            try await Task.sleep(nanoseconds: 1_500_000_000)
+            return try await generateOnce(prompt: prompt, images: images)
+        }
+    }
+
+    private static func generateOnce(prompt: String, images: [String]) async throws -> FoodItem {
         var request = URLRequest(url: baseURL.appendingPathComponent("generate"))
         request.httpMethod = "POST"
         request.timeoutInterval = 45

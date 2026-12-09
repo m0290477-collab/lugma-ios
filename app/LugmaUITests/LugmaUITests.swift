@@ -170,7 +170,8 @@ final class LugmaUITests: XCTestCase {
         launch("en")
         tap("tab.scan")
         XCTAssertTrue(el("scan.shutter").waitForExistence(timeout: 5))
-        XCTAssertTrue(el("scan.photos").exists)
+        XCTAssertTrue(el("scan.photos").isHittable, "Photos button must be on screen")
+        XCTAssertTrue(el("scan.type").isHittable, "Type button must be on screen")
         tap("scan.auto")
         tap("scan.auto")
         tap("scan.mode.label")
@@ -212,7 +213,7 @@ final class LugmaUITests: XCTestCase {
         launch("en", mock: false)
         tap("tab.scan")
         tap("scan.sampleLabel")
-        XCTAssertEqual(number("review.kcal", timeout: 60), 110, "one label serving")
+        XCTAssertEqual(number("review.kcal", timeout: 75), 110, "one label serving")
         XCTAssertTrue(text("review.source").contains("label"))
         shot("review-real-label-en")
         tap("portion.chip.2") // whole bottle

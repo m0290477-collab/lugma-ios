@@ -184,3 +184,17 @@ struct FoodThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
     }
 }
+
+/// A photo that fills the space it is given without ever widening the layout
+/// (a bare scaledToFill image reports its own size and pushes siblings off-screen).
+struct FillImage: View {
+    var image: UIImage
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                Image(uiImage: image).resizable().scaledToFill()
+            }
+            .clipped()
+    }
+}
