@@ -51,10 +51,11 @@ jobs:
       - name: UI tests
         if: inputs.tests != 'no'
         continue-on-error: true
+        timeout-minutes: 40
         run: |
           mkdir -p out
           xcodebuild -project app/Lugma.xcodeproj -scheme Lugma -destination "id=$UDID" -derivedDataPath build/dd \
-            -resultBundlePath out/tests.xcresult ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            -resultBundlePath out/tests.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 300 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
             test-without-building > /tmp/test.log 2>&1; echo "exit $?" | tee out/test_exit.txt
           grep -E "Test Case .*(passed|failed)|error:|XCTAssert|Executed" /tmp/test.log | cut -c1-400 > out/test_summary.txt || true
           cat out/test_summary.txt
