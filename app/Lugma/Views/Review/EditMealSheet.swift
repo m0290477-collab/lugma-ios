@@ -108,9 +108,14 @@ struct EditMealSheet: View {
     }
 
     private func delete() {
-        context.delete(meal)
-        try? context.save()
         Haptic.success()
+        // Close the sheet first; delete once it is gone so no view reads a deleted model.
+        let target = meal
+        let ctx = context
         dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            ctx.delete(target)
+            try? ctx.save()
+        }
     }
 }
