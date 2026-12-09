@@ -91,6 +91,10 @@ jobs:
           xcodebuild -project ios/calorietracker.xcodeproj -scheme calorietracker -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build > /tmp/compile.log 2>&1 || {
             echo "==== COMPILE ERRORS ===="
             grep -E "error:" /tmp/compile.log | sort -u | head -150
+            echo "==== OTHER FAILURE LINES ===="
+            grep -n -i -E "error|failed|fatal|exit code|Command .* failed" /tmp/compile.log | grep -v -E "warning:|-Werror|error-limit|errors-only" | sort -u | head -60
+            echo "==== LOG TAIL ===="
+            tail -60 /tmp/compile.log | cut -c1-400
             exit 1
           }
           echo "compile ok"
