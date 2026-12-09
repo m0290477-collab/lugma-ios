@@ -177,7 +177,7 @@ enum OpenFoodFactsService {
 
     private static var userAgent: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        return "FudAI/\(version) (https://fud-ai.app)"
+        return "Lugma/\(version) (https://irqus.com/lugma/support)"
     }
 
     private static func analysis(

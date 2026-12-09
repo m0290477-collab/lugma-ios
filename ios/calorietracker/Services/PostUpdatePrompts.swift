@@ -2,15 +2,25 @@ import SwiftUI
 
 /// Public community links shared by the About section and the one-time
 /// "Meet the developer" prompt so the URLs live in exactly one place.
-enum FudAILinks {
-    private static let socialUsername = "fudaiapp"
-    static let socialHandle = "@\(socialUsername)"
-    static let x = URL(string: "https://x.com/\(socialUsername)")!
-    static let instagram = URL(string: "https://www.instagram.com/\(socialUsername)/")!
-    static let discord = URL(string: "https://discord.gg/Py4VrFctP3")!
-    static let productHunt = URL(string: "https://www.producthunt.com/products/fud-ai")!
-    static let appStore = URL(string: "https://apps.apple.com/us/app/fud-ai-calorie-tracker/id6758935726")!
+enum LugmaLinks {
+    static let website = URL(string: "https://irqus.com/lugma/support")!
+    static let support = URL(string: "https://irqus.com/lugma/support")!
+    static let privacy = URL(string: "https://irqus.com/lugma/privacy")!
+    static let terms = URL(string: "https://irqus.com/lugma/terms")!
+    static let source = URL(string: "https://github.com/m0290477-collab/lugma-ios")!
+    static let upstream = URL(string: "https://github.com/apoorvdarshan/fud-ai")!
+    static let email = URL(string: "mailto:hello@irqus.com?subject=Lugma")!
+    static let appStoreID = "6844824288"
+    static let appStore = URL(string: "https://apps.apple.com/app/id6844824288")!
+    // Old community links of the original app all point to Lugma's support page.
+    static let socialHandle = "IRQUS"
+    static let x = support
+    static let instagram = support
+    static let discord = support
+    static let productHunt = support
 }
+
+typealias FudAILinks = LugmaLinks
 
 /// The Hosted Plans invitation is for existing users only. Legacy markers are
 /// kept for onboarding/storage compatibility, not to gate the 9.0 invitation.
@@ -105,118 +115,3 @@ enum PostUpdatePrompts {
     }
 }
 
-/// Friendly one-time sheet pointing existing users at the developer's socials
-/// and the Product Hunt page. Links reuse `FudAILinks` (same as About).
-/// Stays up while opening socials — only `onDone` (Done button) dismisses it.
-struct MeetDeveloperSheet: View {
-    var onDone: () -> Void
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    VStack(spacing: 10) {
-                        Image("onboardingLogo")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 56, height: 56)
-                            .accessibilityHidden(true)
-                        Text("Hi, I'm Apoorv 👋")
-                            .font(.system(.title3, design: .rounded, weight: .bold))
-                        Text("I build Lugma on my own, in the open. Come say hi, share feedback, or just follow along — it genuinely helps.")
-                            .font(.system(.subheadline, design: .rounded))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                }
-
-                Section {
-                    linkRow("Follow on X", systemImage: "at", url: FudAILinks.x, handle: FudAILinks.socialHandle)
-                    linkRow("Follow on Instagram", systemImage: "camera.fill", url: FudAILinks.instagram, handle: FudAILinks.socialHandle)
-                    linkRow("Join Discord", systemImage: "bubble.left.and.bubble.right.fill", url: FudAILinks.discord)
-                    linkRow("Vote on Product Hunt", systemImage: "hand.thumbsup.fill", url: FudAILinks.productHunt)
-                }
-                .listRowBackground(AppColors.appCard)
-            }
-            .navigationTitle("Meet the developer")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: onDone)
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        // Swipe-down must not count as "seen" — only Done closes the prompt.
-        .interactiveDismissDisabled()
-    }
-
-    private func linkRow(_ title: LocalizedStringKey, systemImage: String, url: URL, handle: String? = nil) -> some View {
-        // Button + openURL keeps the sheet up when jumping to Instagram/X/etc.
-        // (SwiftUI `Link` can dismiss the presenting sheet when leaving the app.)
-        Button {
-            openURL(url)
-        } label: {
-            Label {
-                VStack(alignment: .leading) {
-                    Text(title)
-                    if let handle {
-                        Text(verbatim: handle)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } icon: {
-                Image(systemName: systemImage)
-                    .foregroundStyle(AppColors.calorie)
-            }
-        }
-        .tint(.primary)
-    }
-}
-
-/// One-time launch-day sheet. Shows during the Product Hunt window even if Meet the developer was already dismissed.
-struct ProductHuntLaunchSheet: View {
-    var onVote: () -> Void
-    var onNotNow: () -> Void
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        VStack(spacing: 16) {
-            Image("onboardingLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 56, height: 56)
-                .accessibilityHidden(true)
-            Text("Lugma is live on Product Hunt")
-                .font(.system(.title3, design: .rounded, weight: .bold))
-                .multilineTextAlignment(.center)
-            Text("We just launched. A vote helps more people find Lugma.")
-                .font(.system(.subheadline, design: .rounded))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Button {
-                openURL(FudAILinks.productHunt)
-                onVote()
-            } label: {
-                Text("Vote on Product Hunt")
-                    .font(.system(.body, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(AppColors.calorie, in: RoundedRectangle(cornerRadius: 14))
-            }
-            Button("Not now", action: onNotNow)
-                .font(.system(.body, design: .rounded, weight: .semibold))
-                .foregroundStyle(.secondary)
-        }
-        .padding(24)
-        .presentationDetents([.medium])
-        .interactiveDismissDisabled()
-    }
-}

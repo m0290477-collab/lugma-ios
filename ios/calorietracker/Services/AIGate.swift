@@ -13,7 +13,8 @@ enum AIModeSettings {
         get {
             guard let raw = UserDefaults.standard.string(forKey: modeKey),
                   let value = AIMode(rawValue: raw) else {
-                return .byok
+                // Lugma: the free hosted AI works with no setup, so it is the default.
+                return .hosted
             }
             return value
         }

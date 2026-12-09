@@ -1,7 +1,6 @@
 import AVFoundation
 import Observation
 import PhotosUI
-import RevenueCat
 import SwiftUI
 import UIKit
 import os
@@ -225,7 +224,7 @@ final class VoiceAssistantController {
             // Right after launch the subscription may not be loaded yet; check once
             // before telling a subscriber to subscribe.
             if case .needsAccess(let reason) = route, reason == .noProvider || reason == .needsSubscription,
-               !RevenueCatManager.shared.hasLoadedCustomerInfo, !didRefreshEntitlement, Purchases.isConfigured {
+               !RevenueCatManager.shared.hasLoadedCustomerInfo, !didRefreshEntitlement, false {
                 didRefreshEntitlement = await RevenueCatManager.shared.refreshCustomerInfo()
                 route = VoiceAssistantRouting.current(settings: settings)
             }
@@ -276,14 +275,9 @@ final class VoiceAssistantController {
 
         let credential: LiveSessionConfig.Credential
         if provider == .hosted {
-            guard Purchases.isConfigured else {
-                fail(VoiceAssistantFailure(message: String(localized: "Lugma couldn't check your subscription. Try again in a moment."), action: .retry), session: number)
-                return
-            }
-            // The relay still rechecks entitlement. Reuse the same identity from
-            // the local SDK cache instead of waiting for a second billing request.
-            let purchases = Purchases.shared
-            credential = .hostedUser(purchases.cachedCustomerInfo?.originalAppUserId ?? purchases.appUserID)
+            // Lugma AI has no live voice relay; the route never picks hosted.
+            fail(VoiceAssistantFailure(message: String(localized: "Live voice needs your own Gemini or OpenAI key. Add one in Settings → Voice Assistant."), action: .retry), session: number)
+            return
         } else {
             guard let key = provider.savedKey else {
                 presentation = .access(.missingKey(provider))

@@ -1514,7 +1514,7 @@ struct GeminiService {
             headers["Authorization"] = "Bearer \(apiKey)"
         }
         if provider == .openrouter {
-            headers["HTTP-Referer"] = "https://github.com/apoorvdarshan/fud-ai"
+            headers["HTTP-Referer"] = "https://irqus.com/lugma/"
             headers["X-Title"] = "Lugma"
         }
 

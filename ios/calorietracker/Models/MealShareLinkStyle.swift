@@ -4,9 +4,9 @@ import Foundation
 /// "mealShareLinkStyle" key. No stored value means the user hasn't chosen yet, so the
 /// first share asks once.
 nonisolated enum MealShareLinkStyle: String, CaseIterable, Identifiable, Sendable {
-    /// `fud-ai.app/m/<id>`: a preview page first; the link expires after 7 days. The default.
+    /// `<host>/m/<id>`: a preview page first; the link expires after 7 days. The default.
     case short
-    /// `fud-ai.app/add-meal?d=…`: opens Lugma directly and carries the meals itself.
+    /// `irqus.com/lugma/add-meal?d=…`: opens Lugma directly and carries the meals itself.
     case direct
 
     static let storageKey = "mealShareLinkStyle"

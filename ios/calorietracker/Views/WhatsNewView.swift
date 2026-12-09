@@ -1,5 +1,4 @@
 import AVFoundation
-import RevenueCat
 import SwiftUI
 
 // MARK: - Pages
@@ -54,7 +53,7 @@ enum WhatsNewAccessCheck {
     /// offline launch still shows the pop-up, just without the access page.
     static func current(timeout: Duration = .seconds(6)) async -> WhatsNewAccess? {
         await firstOf(timeout: timeout) {
-            if Purchases.isConfigured {
+            if false {
                 // A failed refresh says nothing about the subscription.
                 guard await RevenueCatManager.shared.refreshCustomerInfo() else { return nil }
                 if RevenueCatManager.shared.hasHostedEntitlement {
@@ -65,7 +64,7 @@ enum WhatsNewAccessCheck {
             var needsSetup = false
             if case .needsAccess = VoiceAssistantRouting.current() { needsSetup = true }
             return WhatsNewAccess(
-                canBuyPlans: Purchases.isConfigured && RevenueCatManager.shared.hasPurchasableHostedPlans,
+                canBuyPlans: false,
                 needsLiveVoiceSetup: needsSetup
             )
         }
@@ -516,7 +515,7 @@ private struct WhatsNewSupportPage: View {
     @Environment(\.openURL) private var openURL
 
     private var shareMessage: String {
-        String(localized: "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://fud-ai.app")
+        String(localized: "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://apps.apple.com/app/id6844824288")
     }
 
     var body: some View {

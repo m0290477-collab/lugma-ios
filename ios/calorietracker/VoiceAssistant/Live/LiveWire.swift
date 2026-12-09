@@ -471,7 +471,7 @@ nonisolated struct HostedLiveWire: LiveWire {
     let waitsForSetupAcknowledgement = true
     let needsResponseCreate = false
 
-    static let endpoint = "wss://fud-ai.app/api/hosted-ai/v1/live"
+    static let endpoint = "wss://irqus.com/lugma/api/v1/live"
     static let userIDHeader = "X-Lugma-User-Id"
     static let platformHeader = "X-Lugma-Platform"
 

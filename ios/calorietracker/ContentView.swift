@@ -53,8 +53,8 @@ enum CameraMode {
     case snapFoodWithContext
 }
 
-private let fudAIAppStoreID = "6758935726"
-private let fudAIAppStoreURL = URL(string: "https://apps.apple.com/us/app/fud-ai-calorie-tracker/id6758935726")!
+private let fudAIAppStoreID = LugmaLinks.appStoreID
+private let fudAIAppStoreURL = LugmaLinks.appStore
 
 enum AppUpdateState: Equatable {
     case idle
@@ -288,7 +288,7 @@ struct ContentView: View {
               TabBarSettings.hiddenTab(for: screen, in: hiddenTabs) == nil
         else { return }
         switch screen {
-        case .weeklyChallenge: progressOverviewMode = .weeklyChallenge
+        case .weeklyChallenge: progressOverviewMode = LugmaFeatures.weeklyChallengeEnabled ? .weeklyChallenge : .myProgress
         case .progress: progressOverviewMode = .myProgress
         case .exerciseLibrary: workoutTabModeRaw = WorkoutTabMode.library.rawValue
         case .workouts: workoutTabModeRaw = WorkoutTabMode.log.rawValue
@@ -486,10 +486,10 @@ private struct AboutFooterSection: View {
     var body: some View {
         Section {
             VStack(spacing: 4) {
-                Text("Made by Apoorv Darshan")
+                Text("Made by IRQUS")
                     .font(.system(.footnote, design: .rounded, weight: .medium))
                     .foregroundStyle(.secondary)
-                Text("with care, for everyone")
+                Text("Based on Fud AI by Apoorv Darshan · MIT License")
                     .font(.system(.caption2, design: .rounded))
                     .foregroundStyle(.tertiary)
             }
@@ -510,8 +510,8 @@ private struct AboutSettingsSections: View {
     /// Open GitHub issue forms in SafariView so the GitHub app cannot swallow `?template=` and show the chooser.
     @State private var githubFormURL: URL?
 
-    private static let bugReportURL = URL(string: "https://github.com/apoorvdarshan/fud-ai/issues/new?template=bug_report.yml")!
-    private static let featureRequestURL = URL(string: "https://github.com/apoorvdarshan/fud-ai/issues/new?template=feature_request.yml")!
+    private static let bugReportURL = LugmaLinks.support
+    private static let featureRequestURL = LugmaLinks.support
 
     init(
         category: AboutSettingsCategory,
@@ -524,7 +524,7 @@ private struct AboutSettingsSections: View {
     }
 
     private var shareMessage: String {
-        String(localized: "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://fud-ai.app")
+        String(localized: "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://apps.apple.com/app/id6844824288")
     }
 
     var body: some View {
@@ -534,7 +534,7 @@ private struct AboutSettingsSections: View {
                 Section {
                 updateRow
 
-                    Link(destination: URL(string: "https://github.com/apoorvdarshan/fud-ai")!) {
+                    Link(destination: LugmaLinks.source) {
                         Label {
                             Text("Open Source (MIT)")
                         } icon: {
@@ -544,31 +544,16 @@ private struct AboutSettingsSections: View {
                     }
                     .tint(.primary)
 
-                    Link(destination: URL(string: "https://www.bestpractices.dev/projects/14553")!) {
+                    Link(destination: LugmaLinks.upstream) {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("OpenSSF Best Practices")
-                                Text("Passing · project 14553")
+                                Text("Based on Fud AI")
+                                Text("by Apoorv Darshan · MIT License")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                         } icon: {
-                            Image(systemName: "checkmark.seal.fill")
-                                .foregroundStyle(AppColors.calorie)
-                        }
-                    }
-                    .tint(.primary)
-
-                    Link(destination: URL(string: "https://scorecard.dev/viewer/?uri=github.com/apoorvdarshan/fud-ai")!) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("OpenSSF Scorecard")
-                                Text("Security health score")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: "shield.checkered")
+                            Image(systemName: "heart.text.square.fill")
                                 .foregroundStyle(AppColors.calorie)
                         }
                     }
@@ -602,47 +587,28 @@ private struct AboutSettingsSections: View {
                 }
                 .tint(.primary)
 
-                Link(destination: URL(string: "https://github.com/apoorvdarshan/fud-ai")!) {
-                    Label {
-                        Text("Star on GitHub")
-                    } icon: {
-                        Image(systemName: "star.circle.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: FudAILinks.productHunt) {
-                    Label {
-                        Text("Vote on Product Hunt")
-                    } icon: {
-                        Image(systemName: "hand.thumbsup.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
                 }
                 .listRowBackground(AppColors.appCard)
 
             case .helpFeedback:
                 Section {
-                Button {
-                    githubFormURL = Self.bugReportURL
-                } label: {
+                Link(destination: LugmaLinks.support) {
                     Label {
-                        Text("Report an Issue on GitHub")
+                        Text("Help & Support")
                     } icon: {
-                        Image(systemName: "exclamationmark.bubble.fill")
+                        Image(systemName: "questionmark.circle.fill")
                             .foregroundStyle(AppColors.calorie)
                     }
                 }
                 .tint(.primary)
 
-                Link(destination: FudAILinks.discord) {
+                Button {
+                    githubFormURL = Self.bugReportURL
+                } label: {
                     Label {
-                        Text("Report an Issue on Discord")
+                        Text("Report an Issue")
                     } icon: {
-                        Image(systemName: "bubble.left.and.bubble.right.fill")
+                        Image(systemName: "exclamationmark.bubble.fill")
                             .foregroundStyle(AppColors.calorie)
                     }
                 }
@@ -652,29 +618,9 @@ private struct AboutSettingsSections: View {
                     githubFormURL = Self.featureRequestURL
                 } label: {
                     Label {
-                        Text("Request a Feature on GitHub")
+                        Text("Request a Feature")
                     } icon: {
                         Image(systemName: "lightbulb.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: FudAILinks.discord) {
-                    Label {
-                        Text("Request a Feature on Discord")
-                    } icon: {
-                        Image(systemName: "bubble.left.and.bubble.right.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: URL(string: "mailto:apoorv@fud-ai.app")!) {
-                    Label {
-                        Text("Contact Us")
-                    } icon: {
-                        Image(systemName: "envelope.fill")
                             .foregroundStyle(AppColors.calorie)
                     }
                 }
@@ -683,52 +629,11 @@ private struct AboutSettingsSections: View {
                 .listRowBackground(AppColors.appCard)
 
             case .community:
-                Section {
-                Link(destination: FudAILinks.discord) {
-                    Label {
-                        Text("Join Discord")
-                    } icon: {
-                        Image(systemName: "bubble.left.and.bubble.right.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: FudAILinks.x) {
-                    Label {
-                        Text("Follow on X")
-                    } icon: {
-                        Image(systemName: "at")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: URL(string: "https://www.linkedin.com/company/fud-ai-app")!) {
-                    Label {
-                        Text("Follow on LinkedIn")
-                    } icon: {
-                        Image(systemName: "briefcase.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: FudAILinks.instagram) {
-                    Label {
-                        Text("Follow on Instagram")
-                    } icon: {
-                        Image(systemName: "camera.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-                }
-                .listRowBackground(AppColors.appCard)
+                EmptyView()
 
             case .legal:
                 Section {
-                Link(destination: URL(string: "https://fud-ai.app/privacy.html")!) {
+                Link(destination: LugmaLinks.privacy) {
                     Label {
                         Text("Privacy Policy")
                     } icon: {
@@ -738,68 +643,12 @@ private struct AboutSettingsSections: View {
                 }
                 .tint(.primary)
 
-                Link(destination: URL(string: "https://fud-ai.app/terms.html")!) {
+                Link(destination: LugmaLinks.terms) {
                     Label {
                         Text("Terms of Service")
                     } icon: {
                         Image(systemName: "doc.text.fill")
                             .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Link(destination: URL(string: "https://udyamregistration.gov.in/")!) {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Udyam Registered")
-                            Text("UDYAM-DL-06-0225072 · Micro enterprise")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "building.2.fill")
-                            .foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .tint(.primary)
-
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("D-U-N-S Number", tableName: "Duns")
-                        Text(verbatim: "311099925")
-                            .font(.subheadline.monospacedDigit())
-                            .textSelection(.enabled)
-                        let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 28))
-                        if let date {
-                            let issued = date.formatted(.dateTime.day().month(.wide).year().locale(locale))
-                            Text("Dun & Bradstreet", tableName: "Duns")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Text("Issued \(issued)", tableName: "Duns")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } icon: {
-                    Image(systemName: "number.square.fill")
-                        .foregroundStyle(AppColors.calorie)
-                }
-                .accessibilityIdentifier("about.legal.duns")
-
-                Link(destination: URL(string: "https://credentials.acefitness.org/d23fcb24-899b-4588-be1b-93298a039289")!) {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("ACE Certified")
-                            Text("Personal Trainer · NCCA-accredited")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image("ACECPTMark")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 28, height: 28)
-                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                     }
                 }
                 .tint(.primary)
@@ -2346,23 +2195,7 @@ private var dailyStepsTaskKey: String {
             .sheet(isPresented: $showCustomWaterLog) {
                 WaterCustomAmountSheet(unit: waterUnit, onAdd: logWater)
             }
-            .onOpenURL { url in
-                if url.scheme == "lugma", url.host == "import-share-image" {
-                    checkAndConsumeSharedImage()
-                } else if MealShare.handles(url) {
-                    // Shared meal — custom scheme or https Universal Link (issue #107).
-                    // Universal Links open the app directly (no browser). Confirm before adding.
-                    guard canBeginFoodLogging() else { return }
-                    guard let meals = MealShare.meals(from: url) else { return }
-                    activeSheet = nil
-                    pendingSharedMeals = meals
-                    makeWayForImport()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        makeWayForImport()
-                        activeSheet = .importSharedMeal
-                    }
-                }
-            }
+            .onOpenURL { url in handleIncomingURL(url) }
             .onAppear {
                 checkAndConsumeSharedImage()
                 prewarmFoodDestinations()
@@ -2543,6 +2376,23 @@ private var dailyStepsTaskKey: String {
         }
     }
     
+    private func handleIncomingURL(_ url: URL) {
+        if url.scheme == "lugma", url.host == "import-share-image" {
+            checkAndConsumeSharedImage()
+            return
+        }
+        // Shared meal link (lugma://add-meal). Confirm before adding.
+        guard MealShare.handles(url), canBeginFoodLogging(),
+              let meals = MealShare.meals(from: url) else { return }
+        activeSheet = nil
+        pendingSharedMeals = meals
+        makeWayForImport()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            makeWayForImport()
+            activeSheet = .importSharedMeal
+        }
+    }
+
     private func checkAndConsumeSharedImage() {
         guard ShareImportManager.hasSharedImage() else { return }
         guard canBeginFoodLogging() else { return }
@@ -4323,12 +4173,14 @@ struct ProgressTabView: View {
         let _ = profileStore.profile
         return NavigationStack {
             VStack(spacing: 0) {
-                ProgressOverviewModeSelector(selection: $progressOverviewMode)
-                .padding(.horizontal)
-                .padding(.top, 10)
-                .padding(.bottom, 4)
+                if LugmaFeatures.weeklyChallengeEnabled {
+                    ProgressOverviewModeSelector(selection: $progressOverviewMode)
+                    .padding(.horizontal)
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
+                }
 
-                if progressOverviewMode == .myProgress {
+                if progressOverviewMode == .myProgress || !LugmaFeatures.weeklyChallengeEnabled {
                     ScrollView {
                         VStack(spacing: 18) {
                     // Segmented Picker
@@ -4735,7 +4587,6 @@ enum ProfileSettingsCategory: String, CaseIterable, Identifiable, Hashable {
         .appUpdates,
         .support,
         .helpFeedback,
-        .community,
         .legal
     ]
 
@@ -5555,29 +5406,31 @@ struct ProfileView: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Picker(selection: Binding(
-                            get: { mealShareLinkStyle ?? .defaultStyle },
-                            set: { mealShareLinkStyle = $0 }
-                        )) {
-                            ForEach(MealShareLinkStyle.allCases) { style in
-                                Text(style.title).tag(style)
+                    if !LugmaFeatures.directMealLinksOnly {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Picker(selection: Binding(
+                                get: { mealShareLinkStyle ?? .defaultStyle },
+                                set: { mealShareLinkStyle = $0 }
+                            )) {
+                                ForEach(MealShareLinkStyle.allCases) { style in
+                                    Text(style.title).tag(style)
+                                }
+                            } label: {
+                                Label {
+                                    Text("Share Links")
+                                } icon: {
+                                    Image(systemName: "link")
+                                        .foregroundStyle(AppColors.calorie)
+                                }
                             }
-                        } label: {
-                            Label {
-                                Text("Share Links")
-                            } icon: {
-                                Image(systemName: "link")
-                                    .foregroundStyle(AppColors.calorie)
-                            }
+                            .pickerStyle(.menu)
+                            .tint(.secondary)
+                            .accessibilityIdentifier("settings.mealShareLinkStyle")
+                            Text((mealShareLinkStyle ?? .defaultStyle).detail)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .padding(.leading, 32)
                         }
-                        .pickerStyle(.menu)
-                        .tint(.secondary)
-                        .accessibilityIdentifier("settings.mealShareLinkStyle")
-                        Text((mealShareLinkStyle ?? .defaultStyle).detail)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 32)
                     }
 
                     NavigationLink {
@@ -6628,7 +6481,7 @@ struct ProfileView: View {
                 }
 
                 if settingsCategory == .dataManagement {
-                CloudBackupSettingsSection()
+                if CloudBackupService.isAvailable { CloudBackupSettingsSection() }
 
                 Section {
                     // Export Food Diary

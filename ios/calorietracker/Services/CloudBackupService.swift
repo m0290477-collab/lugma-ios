@@ -44,13 +44,17 @@ final class CloudBackupService {
 
     private let defaults: UserDefaults
     private var container: CKContainer { CKContainer.default() }
+    /// Lugma 1.0 ships without the iCloud (CloudKit) capability, so iCloud backup is off and
+    /// nothing may touch CKContainer (it traps without the entitlement). Turn this on only
+    /// together with an iCloud container in the app's entitlements.
+    static let isAvailable = false
     /// Bumped by Delete All Data so a backup already in flight can't turn
     /// backup back on, or record a last-backup time, for the wiped phone.
     private var resetGeneration = 0
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        self.enabled = defaults.bool(forKey: Self.enabledKey)
+        self.enabled = Self.isAvailable && defaults.bool(forKey: Self.enabledKey)
         self.lastAt = defaults.string(forKey: Self.lastAtKey)
         FoodImageStore.shared.removeAbandonedRestoreStaging()
     }
@@ -149,6 +153,7 @@ final class CloudBackupService {
     }
 
     func checkAccount() async throws {
+        guard Self.isAvailable else { throw CloudBackupError.iCloudUnavailable }
         let status = try await container.accountStatus()
         guard status == .available else { throw CloudBackupError.iCloudUnavailable }
     }
@@ -167,6 +172,7 @@ final class CloudBackupService {
     /// asset. Unlike `refreshCloudPresence`, a failed check is reported as
     /// such instead of looking like "no backup".
     func probeForBackup() async -> ProbeResult {
+        guard Self.isAvailable else { return .notFound }
         let status: CKAccountStatus
         do {
             status = try await container.accountStatus()
@@ -298,13 +304,14 @@ final class CloudBackupService {
     }
 
     func deleteCloudBackup() async throws {
+        guard Self.isAvailable else { return }
         busy = true
         defer { busy = false }
         try await deleteCloudRecord(named: recordName)
     }
 
     func autoBackupIfNeeded() async {
-        guard enabled else { return }
+        guard Self.isAvailable, enabled else { return }
         // Mid-setup (a welcome-back restore holds setup open until the user opens
         // the app) the phone isn't a finished copy; uploading it would replace a
         // backup's finished setup with an unfinished one.

@@ -879,7 +879,7 @@ final class GemmaArtifactDownloadOperation: NSObject, URLSessionDataDelegate, @u
                 }
 
                 let delegateQueue = OperationQueue()
-                delegateQueue.name = "app.fud-ai.gemma-download"
+                delegateQueue.name = "com.irqus.lugma.gemma-download"
                 delegateQueue.maxConcurrentOperationCount = 1
 
                 let session = URLSession(

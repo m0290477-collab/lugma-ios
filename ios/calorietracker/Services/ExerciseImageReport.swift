@@ -15,7 +15,7 @@ nonisolated enum ExerciseImageReport {
         let report = text(exercise: exercise, id: id, visual: visual, version: version, note: note)
         // Indent all submitted text so an @mention or Markdown link stays literal.
         let body = report.components(separatedBy: .newlines).map { "    \($0)" }.joined(separator: "\n")
-        var url = URLComponents(string: "https://github.com/apoorvdarshan/fud-ai/issues/new")
+        var url = URLComponents(string: "https://github.com/m0290477-collab/lugma-ios/issues/new")
         url?.queryItems = [
             URLQueryItem(name: "template", value: "exercise_visual.md"),
             URLQueryItem(name: "title", value: "Exercise image: \(exercise)"),

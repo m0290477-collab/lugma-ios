@@ -10,8 +10,8 @@ enum MealShare {
     static let host = "add-meal"
     /// Universal Link host + path — tapping this in a messenger opens the app directly
     /// (verified via /.well-known/apple-app-site-association), no browser.
-    static let webHost = "www.fud-ai.app"
-    static let webPath = "/add-meal"
+    static let webHost = "irqus.com"
+    static let webPath = "/lugma/add-meal"
     private static let version = 1
     private static let shareSession: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
@@ -23,7 +23,7 @@ enum MealShare {
 
     // MARK: - Encode
 
-    /// A shareable link carrying every entry's nutrients (no image). Uses an https://fud-ai.app
+    /// A shareable link carrying every entry's nutrients (no image). Uses an https://irqus.com/lugma
     /// URL so messengers (WhatsApp etc.) make it tappable — the page then opens the app via the
     /// lugma://add-meal scheme. `d` is byte-identical to the scheme link, so import is unchanged.
     static func link(for entries: [FoodEntry]) -> URL? {
@@ -39,7 +39,7 @@ enum MealShare {
         return comps.url
     }
 
-    private static let shareUserAgent = "FudAI/1.0 (iOS; MealShare)"
+    private static let shareUserAgent = "Lugma/1.0 (iOS; MealShare)"
 
     /// The link for `style`: `.direct` is always the self-contained link, and a failed
     /// short-link request falls back to it too.
@@ -167,7 +167,7 @@ enum MealShare {
     static func handles(_ url: URL) -> Bool {
         if url.scheme == scheme, url.host == host { return true }
         if url.scheme == "https",
-           url.host == webHost || url.host == "fud-ai.app",
+           url.host == webHost || url.host == "www.irqus.com",
            url.path == webPath { return true }
         return false
     }
@@ -281,7 +281,10 @@ enum MealShare {
     /// users alike, asks once which link to send; the answer is kept on this device.
     static func presentShareSheet(for entries: [FoodEntry]) {
         guard !entries.isEmpty else { return }
-        if let style = MealShareLinkStyle.chosen() {
+        // Lugma has no short-link server: always send the self-contained link.
+        if LugmaFeatures.directMealLinksOnly {
+            share(entries, style: .direct)
+        } else if let style = MealShareLinkStyle.chosen() {
             share(entries, style: style)
         } else {
             presentLinkStyleChoice { style in

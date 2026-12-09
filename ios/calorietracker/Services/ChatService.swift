@@ -241,6 +241,7 @@ struct ChatService {
             You cannot call data tools in this mode. Answer only from the profile, forecast, and data summary above. If the question requires unavailable detailed history, say that briefly instead of inventing facts.
             """
             if let imageData {
+                #if compiler(>=6.4)
                 if #available(iOS 27.0, *) {
                     guard let image = UIImage(data: imageData) else {
                         throw ChatError.apiError("Could not read the attached photo.")
@@ -258,6 +259,7 @@ struct ChatService {
                     }
                     return response.content.trimmingCharacters(in: .whitespacesAndNewlines)
                 }
+                #endif
                 throw ChatError.apiError("Apple Intelligence photo messages require iOS 27 or later.")
             }
             return try await OnDeviceAIService.respond(
@@ -502,7 +504,7 @@ struct ChatService {
             headers["Authorization"] = "Bearer \(apiKey)"
         }
         if provider == .openrouter {
-            headers["HTTP-Referer"] = "https://github.com/apoorvdarshan/fud-ai"
+            headers["HTTP-Referer"] = "https://irqus.com/lugma/"
             headers["X-Title"] = "Lugma"
         }
 

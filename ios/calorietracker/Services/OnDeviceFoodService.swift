@@ -67,6 +67,7 @@ struct OnDeviceAIService {
         guard !images.isEmpty else {
             return try await respond(to: prompt, instructions: instructions)
         }
+        #if compiler(>=6.4)
         let session = LanguageModelSession(instructions: instructions)
         let response = try await session.respond {
             prompt
@@ -83,6 +84,9 @@ struct OnDeviceAIService {
             }
         }
         return response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        #else
+        throw OnDeviceAIError.unavailable("Photo analysis with Apple Intelligence needs a newer build.")
+        #endif
     }
 
     @available(iOS 27.0, *)
@@ -295,6 +299,7 @@ struct OnDeviceFoodService {
             """
         )
 
+        #if compiler(>=6.4)
         let response = try await session.respond(generating: FoodResult.self) {
             NutritionLabelText.prompt(
                 "Analyze the attached meal photo(s) and return accurate nutrition data for the entire meal shown.\(noteSection)\(scaleSection)",
@@ -315,6 +320,10 @@ struct OnDeviceFoodService {
         }
 
         return buildFoodAnalysis(from: response.content)
+        #else
+        _ = session
+        throw OnDeviceAIError.unavailable("Photo analysis with Apple Intelligence needs a newer build.")
+        #endif
     }
 
     // MARK: - Build FoodAnalysis from structured result

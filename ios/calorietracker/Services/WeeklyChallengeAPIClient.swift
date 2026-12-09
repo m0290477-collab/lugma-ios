@@ -29,7 +29,7 @@ private struct WeeklyChallengeAPIErrorEnvelope: Decodable {
 }
 
 struct WeeklyChallengeAPIClient {
-    static let productionBaseURL = URL(string: "https://fud-ai.app/api/challenge/v1")!
+    static let productionBaseURL = URL(string: "https://irqus.com/lugma/api/challenge/v1")!
 
     private let baseURL: URL
     private let session: URLSession

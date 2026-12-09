@@ -22,7 +22,7 @@ actor WorkoutFrameStore {
 
     /// Public CDN prefix (R2 bucket `fud-ai-assets` behind a custom domain; see
     /// shared/workout-vectors/README.md). Store builds always use this.
-    nonisolated static let defaultBaseURL = URL(string: "https://assets.fud-ai.app/workout-vectors/v2")!
+    nonisolated static let defaultBaseURL = URL(string: "https://irqus.com/lugma/workout-vectors/v2")!
     /// Debug-only override, e.g. launch argument `-WorkoutVectorsBaseURL http://localhost:8765`
     /// while `python3 -m http.server -d shared/workout-vectors 8765` serves the corpus;
     /// `-WorkoutVectorsBaseURL none` disables downloads to test offline behaviour.
@@ -70,7 +70,9 @@ actor WorkoutFrameStore {
             return override.lowercased() == "none" ? nil : URL(string: override)
         }
         #endif
-        return defaultBaseURL
+        // Lugma does not host the 1.2 GB workout-frame corpus: no downloads, the UI keeps
+        // its placeholder drawings.
+        return LugmaFeatures.workoutFrameDownloads ? defaultBaseURL : nil
     }
 
     nonisolated static func defaultCacheDirectory() -> URL {

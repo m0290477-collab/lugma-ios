@@ -1253,7 +1253,7 @@ private struct WeeklyChallengeProfileSheet: View {
                         )
                         Link(
                             WeeklyChallengeL10n.text("Read Community Rules"),
-                            destination: URL(string: "https://fud-ai.app/terms.html#community-rules")!
+                            destination: LugmaLinks.terms
                         )
                         Text(
                             WeeklyChallengeL10n.text(

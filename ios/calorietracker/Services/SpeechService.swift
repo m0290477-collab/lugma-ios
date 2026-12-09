@@ -276,7 +276,7 @@ struct SpeechService {
         startRequest.setValue("audio/m4a", forHTTPHeaderField: "X-Goog-Upload-Header-Content-Type")
         startRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         startRequest.httpBody = try JSONSerialization.data(withJSONObject: [
-            "file": ["display_name": "fud-ai-speech.m4a"]
+            "file": ["display_name": "lugma-speech.m4a"]
         ])
 
         let (startData, startResponse) = try await send(startRequest)

@@ -1158,10 +1158,10 @@ struct OnboardingView: View {
             .buttonStyle(.plain)
 
             HStack(spacing: 6) {
-                Link("Privacy Policy", destination: URL(string: "https://fud-ai.app/privacy.html")!)
+                Link("Privacy Policy", destination: LugmaLinks.privacy)
                 Text("and")
                     .foregroundStyle(.secondary)
-                Link("Terms of Service", destination: URL(string: "https://fud-ai.app/terms.html")!)
+                Link("Terms of Service", destination: LugmaLinks.terms)
             }
             .font(.system(.footnote, design: .rounded, weight: .semibold))
             .foregroundStyle(AppColors.calorie)

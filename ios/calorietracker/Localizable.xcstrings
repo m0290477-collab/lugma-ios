@@ -253,7 +253,7 @@
       }
     },
     "Short Link" : {
-      "comment" : "Meal share link option: a short fud-ai.app/m link that opens a preview page.",
+      "comment" : "Meal share link option: a short link that opens a preview page.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -45525,121 +45525,121 @@
         }
       }
     },
-    "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://fud-ai.app" : {
+    "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://apps.apple.com/app/id6844824288" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أتتبّع وجباتي مع لقمة — التقط صورة أو تحدّث أو اكتب، والذكاء الاصطناعي يسجّل السعرات الحرارية. التطبيق مجاني ومفتوح المصدر، وتبقى بياناتك على جهازك.\n\nنزّله: https://fud-ai.app"
+            "value" : "أتتبّع وجباتي مع لقمة — التقط صورة أو تحدّث أو اكتب، والذكاء الاصطناعي يسجّل السعرات الحرارية. التطبيق مجاني ومفتوح المصدر، وتبقى بياناتك على جهازك.\n\nنزّله: https://apps.apple.com/app/id6844824288"
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeməklərimi Lugma ilə izləyirəm — şəkil çək, danış və ya yaz, süni zəka kaloriləri qeyd etsin. Pulsuz, açıq mənbəlidir və məlumatların cihazında qalır.\n\nEndir: https://fud-ai.app"
+            "value" : "Yeməklərimi Lugma ilə izləyirəm — şəkil çək, danış və ya yaz, süni zəka kaloriləri qeyd etsin. Pulsuz, açıq mənbəlidir və məlumatların cihazında qalır.\n\nEndir: https://apps.apple.com/app/id6844824288"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich tracke meine Mahlzeiten mit Lugma — fotografieren, einsprechen oder eintippen, die KI erfasst die Kalorien. Kostenlos, Open Source, alle Daten bleiben auf deinem Gerät.\n\nHerunterladen: https://fud-ai.app"
+            "value" : "Ich tracke meine Mahlzeiten mit Lugma — fotografieren, einsprechen oder eintippen, die KI erfasst die Kalorien. Kostenlos, Open Source, alle Daten bleiben auf deinem Gerät.\n\nHerunterladen: https://apps.apple.com/app/id6844824288"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://fud-ai.app"
+            "value" : "I've been tracking my meals with Lugma — snap a photo, speak it, or type it, and the AI logs the calories. It's free, open source, and your data stays on your device.\n\nDownload: https://apps.apple.com/app/id6844824288"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llevo el control de mis comidas con Lugma — haz una foto, díctala o escríbela, y la IA registra las calorías. Es gratis, de código abierto, y tus datos se quedan en tu dispositivo.\n\nDescargar: https://fud-ai.app"
+            "value" : "Llevo el control de mis comidas con Lugma — haz una foto, díctala o escríbela, y la IA registra las calorías. Es gratis, de código abierto, y tus datos se quedan en tu dispositivo.\n\nDescargar: https://apps.apple.com/app/id6844824288"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je suis mes repas avec Lugma — prends une photo, parle ou tape, l'IA enregistre les calories. C'est gratuit, open source, et tes données restent sur ton appareil.\n\nTélécharger : https://fud-ai.app"
+            "value" : "Je suis mes repas avec Lugma — prends une photo, parle ou tape, l'IA enregistre les calories. C'est gratuit, open source, et tes données restent sur ton appareil.\n\nTélécharger : https://apps.apple.com/app/id6844824288"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मैं अपने भोजन को Lugma से ट्रैक करता हूँ — फोटो लो, बोलो या टाइप करो, AI कैलोरी रिकॉर्ड कर लेगा। यह मुफ्त है, ओपन सोर्स है, और आपका डेटा आपके डिवाइस पर रहता है।\n\nडाउनलोड करें: https://fud-ai.app"
+            "value" : "मैं अपने भोजन को Lugma से ट्रैक करता हूँ — फोटो लो, बोलो या टाइप करो, AI कैलोरी रिकॉर्ड कर लेगा। यह मुफ्त है, ओपन सोर्स है, और आपका डेटा आपके डिवाइस पर रहता है।\n\nडाउनलोड करें: https://apps.apple.com/app/id6844824288"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tengo traccia dei miei pasti con Lugma — scatta una foto, parlalo o scrivilo, e l'IA registra le calorie. È gratis, open source, e i tuoi dati restano sul tuo dispositivo.\n\nScarica: https://fud-ai.app"
+            "value" : "Tengo traccia dei miei pasti con Lugma — scatta una foto, parlalo o scrivilo, e l'IA registra le calorie. È gratis, open source, e i tuoi dati restano sul tuo dispositivo.\n\nScarica: https://apps.apple.com/app/id6844824288"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食事の記録は Lugma で。写真を撮るか話すか入力するだけで、AI がカロリーを記録します。無料・オープンソースで、データは端末内に残ります。\n\nダウンロード: https://fud-ai.app"
+            "value" : "食事の記録は Lugma で。写真を撮るか話すか入力するだけで、AI がカロリーを記録します。無料・オープンソースで、データは端末内に残ります。\n\nダウンロード: https://apps.apple.com/app/id6844824288"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lugma로 식단을 기록하고 있어요 — 사진을 찍거나 말하거나 입력하면 AI가 칼로리를 기록해 줍니다. 무료에 오픈소스이고, 데이터는 모두 기기 안에만 저장돼요.\n\n다운로드: https://fud-ai.app"
+            "value" : "Lugma로 식단을 기록하고 있어요 — 사진을 찍거나 말하거나 입력하면 AI가 칼로리를 기록해 줍니다. 무료에 오픈소스이고, 데이터는 모두 기기 안에만 저장돼요.\n\n다운로드: https://apps.apple.com/app/id6844824288"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ik volg mijn maaltijden met Lugma — maak een foto, spreek het in of typ het, en de AI registreert de calorieën. Gratis, open source, en je gegevens blijven op je apparaat.\n\nDownloaden: https://fud-ai.app"
+            "value" : "Ik volg mijn maaltijden met Lugma — maak een foto, spreek het in of typ het, en de AI registreert de calorieën. Gratis, open source, en je gegevens blijven op je apparaat.\n\nDownloaden: https://apps.apple.com/app/id6844824288"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Śledzę posiłki z Lugma — zrób zdjęcie, powiedz albo wpisz posiłek, a AI zapisze kalorie. To darmowa aplikacja open source, a Twoje dane zostają na urządzeniu.\n\nPobierz: https://fud-ai.app"
+            "value" : "Śledzę posiłki z Lugma — zrób zdjęcie, powiedz albo wpisz posiłek, a AI zapisze kalorie. To darmowa aplikacja open source, a Twoje dane zostają na urządzeniu.\n\nPobierz: https://apps.apple.com/app/id6844824288"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eu acompanho minhas refeições com o Lugma — tire uma foto, fale ou digite, e a IA registra as calorias. É grátis, código aberto, e seus dados ficam no seu dispositivo.\n\nBaixar: https://fud-ai.app"
+            "value" : "Eu acompanho minhas refeições com o Lugma — tire uma foto, fale ou digite, e a IA registra as calorias. É grátis, código aberto, e seus dados ficam no seu dispositivo.\n\nBaixar: https://apps.apple.com/app/id6844824288"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Îmi urmăresc mesele cu Lugma — fă o poză, spune-o sau tasteaz-o, iar AI înregistrează caloriile. E gratuit, open source, iar datele rămân pe dispozitivul tău.\n\nDescarcă: https://fud-ai.app"
+            "value" : "Îmi urmăresc mesele cu Lugma — fă o poză, spune-o sau tasteaz-o, iar AI înregistrează caloriile. E gratuit, open source, iar datele rămân pe dispozitivul tău.\n\nDescarcă: https://apps.apple.com/app/id6844824288"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Я слежу за питанием с помощью Lugma — сфотографируй блюдо, наговори его или введи текстом, и ИИ запишет калории. Бесплатно, с открытым кодом, все данные остаются на твоём устройстве.\n\nСкачать: https://fud-ai.app"
+            "value" : "Я слежу за питанием с помощью Lugma — сфотографируй блюдо, наговори его или введи текстом, и ИИ запишет калории. Бесплатно, с открытым кодом, все данные остаются на твоём устройстве.\n\nСкачать: https://apps.apple.com/app/id6844824288"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Я відстежую харчування з Lugma — сфотографуй страву, надиктуй її або введи текстом, і ШІ запише калорії. Це безкоштовно, з відкритим кодом, а твої дані залишаються на пристрої.\n\nЗавантажити: https://fud-ai.app"
+            "value" : "Я відстежую харчування з Lugma — сфотографуй страву, надиктуй її або введи текстом, і ШІ запише калорії. Це безкоштовно, з відкритим кодом, а твої дані залишаються на пристрої.\n\nЗавантажити: https://apps.apple.com/app/id6844824288"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我用 Lugma 记录每一餐——拍照、说话或输入，AI 自动记录卡路里。完全免费、开源，所有数据都保存在你的设备上。\n\n下载：https://fud-ai.app"
+            "value" : "我用 Lugma 记录每一餐——拍照、说话或输入，AI 自动记录卡路里。完全免费、开源，所有数据都保存在你的设备上。\n\n下载：https://apps.apple.com/app/id6844824288"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleduju svoje jídlo s Lugma — vyfotíš, řekneš nebo napíšeš, a AI zapíše kalorie. Je zdarma, open source a data zůstávají v tvém zařízení.\n\nStáhnout: https://fud-ai.app"
+            "value" : "Sleduju svoje jídlo s Lugma — vyfotíš, řekneš nebo napíšeš, a AI zapíše kalorie. Je zdarma, open source a data zůstávají v tvém zařízení.\n\nStáhnout: https://apps.apple.com/app/id6844824288"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öğünlerimi Lugma ile takip ediyorum — fotoğrafını çekin, sesli söyleyin veya yazın; yapay zekâ kalorileri kaydetsin. Ücretsiz ve açık kaynaklı; verileriniz cihazınızda kalır.\n\nİndirin: https://fud-ai.app"
+            "value" : "Öğünlerimi Lugma ile takip ediyorum — fotoğrafını çekin, sesli söyleyin veya yazın; yapay zekâ kalorileri kaydetsin. Ücretsiz ve açık kaynaklı; verileriniz cihazınızda kalır.\n\nİndirin: https://apps.apple.com/app/id6844824288"
           }
         }
       }

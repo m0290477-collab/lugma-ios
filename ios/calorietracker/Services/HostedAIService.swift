@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import RevenueCat
 
 enum HostedAIServiceError: LocalizedError {
     case invalidURL
@@ -19,8 +18,8 @@ enum HostedAIServiceError: LocalizedError {
             return String(localized: "Invalid hosted AI URL.", comment: "Hosted AI error when the service address can't be built.")
         case .unauthorized:
             return String(
-                localized: "Hosted AI could not identify your subscription. Try Restore Purchases.",
-                comment: "Hosted AI error when the subscription can't be verified. Restore Purchases is the button name in the paywall."
+                localized: "Lugma AI could not identify this device. Please try again.",
+                comment: "Hosted AI error when the install id is missing or rejected."
             )
         case .serverError(let msg): return msg
         case .invalidResponse:
@@ -184,7 +183,7 @@ enum HostedAIService {
         case "image_too_large", "audio_too_large", "body_too_large", "prompt_too_long":
             return String(localized: "That request is too large for Hosted AI. Try a smaller photo or shorter text.")
         case "invalid_request_body":
-            return String(localized: "Hosted AI rejected this request. Please update Lugma and try again.")
+            return String(localized: "Lugma AI rejected this request. Please update Lugma and try again.")
         default:
             return String(localized: "Hosted AI request failed (\(status)).")
         }

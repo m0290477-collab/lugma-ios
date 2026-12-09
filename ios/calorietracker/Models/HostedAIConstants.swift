@@ -68,7 +68,7 @@ enum HostedAIConstants {
 
     // MARK: - Daily limits
 
-    static let plusDailyLimit = 30
+    static let plusDailyLimit = 30 // matches LUGMA_DAILY_LIMIT on the proxy
     static let proDailyLimit = 60
 
     static func dailyLimit(for plan: HostedPlan) -> Int {
@@ -81,8 +81,10 @@ enum HostedAIConstants {
 
     // MARK: - Hosted proxy
 
-    /// Production hosted path on fud-ai.app. Override in debug via UserDefaults if needed.
-    static let hostedAIBaseURL = "https://fud-ai.app/api/hosted-ai/v1"
+    /// Lugma AI proxy (IRQUS server). This is the ONE place the hosted AI address lives:
+    /// point it at another proxy and every hosted call follows. The proxy holds the
+    /// provider key server-side and enforces a daily allowance per install.
+    static let hostedAIBaseURL = "https://irqus.com/lugma/api/v1"
 
     /// The app ships no proxy secret. Requests identify the subscriber with the
     /// RevenueCat app user id (`X-Lugma-User-Id`); the Worker verifies the plan
@@ -100,7 +102,7 @@ enum HostedPlan: String, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .none: String(localized: "None")
-        case .plus: String(localized: "Plus")
+        case .plus: String(localized: "Lugma AI (free)")
         case .pro: String(localized: "Pro")
         }
     }
@@ -114,8 +116,8 @@ enum AIMode: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .byok: String(localized: "BYOK")
-        case .hosted: String(localized: "Hosted (Plus/Pro)")
+        case .byok: String(localized: "My own key / on-device")
+        case .hosted: String(localized: "Lugma AI (free)")
         }
     }
 }
@@ -160,11 +162,11 @@ enum HostedAIQuotaError: LocalizedError, Equatable {
         case .notHostedMode:
             return nil
         case .noActiveSubscription:
-            return String(localized: "Your free scans are used up. Subscribe to Plus, or switch to your own key in Settings → AI Access.")
+            return String(localized: "Lugma AI isn't available right now. Try again later, or add your own key in Settings → AI Access.")
         case .quotaExceeded:
-            return String(localized: "You're out of hosted AI actions for today. Buy credits, upgrade, or switch to BYOK.")
+            return String(localized: "You've used today's free Lugma AI actions. They renew at midnight UTC, or add your own key in Settings → AI Access.")
         case .rateLimited:
-            return String(localized: "Hosted AI is busy. Please wait a moment and try again.")
+            return String(localized: "Lugma AI is busy. Please wait a moment and try again.")
         }
     }
 }

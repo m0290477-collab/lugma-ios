@@ -1,4 +1,3 @@
-import RevenueCat
 import SwiftUI
 
 /// Settings → Voice Assistant: who the assistant talks through, its voice and
@@ -530,7 +529,7 @@ struct VoiceAssistantSettingsView: View {
     }
 
     private func loadVoiceQuota() async {
-        guard Purchases.isConfigured, rc.hasHostedEntitlement else {
+        guard false, rc.hasHostedEntitlement else {
             quotaLoaded = true
             return
         }

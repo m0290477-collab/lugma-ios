@@ -9,14 +9,14 @@ import SwiftUI
 import AVKit
 import HealthKit
 import WidgetKit
-import RevenueCat
 
 @main
 struct calorietrackerApp: App {
     // Keep this before every store/AppStorage initializer so reset launches do
     // not retain values loaded from the previous UI test's defaults.
     private let simulatorTestPreparation: Void = SimulatorTestEnvironment.prepare()
-    @State private var showMascotCafe = !UserDefaults.standard.bool(forKey: "hasSeenMascotCafeWelcome") && !SimulatorTestEnvironment.isRunningTests
+    // Lugma: the original app's mascot welcome video is not shown.
+    @State private var showMascotCafe = false
     @AppStorage(PostUpdatePrompts.shortcutIntroStepKey) private var shortcutIntroStep = 0
     @State private var showShortcutIntro = false
     @State private var shortcutLaunchHasPriority = false
@@ -67,12 +67,6 @@ struct calorietrackerApp: App {
         _healthKitManager = State(initialValue: healthKitManager)
         _waterStore = State(initialValue: waterStore)
         _waterHealthSync = State(initialValue: WaterHealthSync(writer: healthKitManager, entries: { waterStore.entries }))
-        // Tip-jar IAPs are tracked through RevenueCat (public SDK key, safe to ship).
-        if !SimulatorTestEnvironment.isRunningTests {
-            Purchases.logLevel = .warn
-            Purchases.configure(withAPIKey: "appl_kOERxwXPyEUPZVCKhuuuNnUuGUZ")
-            Task { @MainActor in RevenueCatManager.shared.configure() }
-        }
         // Derive the split height/weight unit prefs from the legacy useMetric flag
         // before any view reads them.
         UnitPreferenceMigration.runIfNeeded()
@@ -91,6 +85,8 @@ struct calorietrackerApp: App {
     /// At most one introduction per launch: the Home shortcuts one until it is
     /// done, then the Bluetooth scale one.
     private func presentUpdateIntroIfNeeded() {
+        // Lugma 1.0 is a new app: the original "what's new" update intros are not shown.
+        guard LugmaFeatures.showLegacyUpdateIntros else { return }
         guard !SimulatorTestEnvironment.isRunningTests, hasCompletedOnboarding,
               !shortcutLaunchHasPriority, !showMascotCafe else { return }
         if shortcutIntroStep < 2 {

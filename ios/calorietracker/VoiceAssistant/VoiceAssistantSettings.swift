@@ -298,7 +298,8 @@ extension VoiceAssistantRouting {
             choice: choice,
             selectedOwnKeyProvider: selected,
             providersWithKeys: providersWithKeys,
-            hasHostedEntitlement: RevenueCatManager.shared.hasHostedEntitlement,
+            // Lugma AI does not include live voice; the assistant runs on the user's own key.
+            hasHostedEntitlement: false,
             qwenWorkspaceConfigured: QwenRealtimeWire.isValidWorkspace(settings.qwenWorkspace)
         )
     }

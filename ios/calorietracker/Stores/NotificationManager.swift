@@ -519,6 +519,9 @@ class NotificationManager {
     /// flag is set, and retried on later launches while notifications are not yet authorized
     /// (asks for permission first if the user has never been asked).
     func scheduleProductHuntLaunchReminderIfNeeded() async {
+        // Lugma has no Product Hunt launch; the original app's reminder is retired.
+        UserDefaults.standard.set(true, forKey: Self.productHuntLaunchScheduledKey)
+        return
         guard !UserDefaults.standard.bool(forKey: Self.productHuntLaunchScheduledKey) else { return }
         // Respect the in-app Notifications master toggle. Leave the scheduled flag clear so
         // enabling notifications later (before launch day ends) can still arm the reminder.
