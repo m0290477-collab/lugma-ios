@@ -32,6 +32,11 @@ final class ScanModel {
     var isLive: Bool { ![CameraState.starting, CameraState.denied, CameraState.unavailable].contains(state) }
 
     func start() {
+        #if targetEnvironment(simulator)
+        // No camera in the simulator: skip the permission prompt and show the fallback.
+        state = .unavailable
+        return
+        #else
         engine.onObservation = { [weak self] in self?.handle($0) }
         engine.onBarcode = { [weak self] in self?.handleBarcode($0) }
         engine.setPaused(false)
@@ -44,6 +49,7 @@ final class ScanModel {
             }
         }
         startMotion()
+        #endif
     }
 
     func stop() {
