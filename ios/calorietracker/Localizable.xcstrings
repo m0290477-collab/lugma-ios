@@ -204200,6 +204200,72 @@
           }
         }
       }
+    },
+    "Daily goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهدف اليومي"
+          }
+        }
+      }
+    },
+    "Live voice chat runs on your own Gemini, OpenAI, xAI or Qwen API key. Lugma AI covers photo, text and voice-note logging." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحادثة الصوتية المباشرة تعمل بمفتاح API خاص بك من Gemini أو OpenAI أو xAI أو Qwen. أما ذكاء لقمة فيغطي التسجيل بالصورة والنص والملاحظة الصوتية."
+          }
+        }
+      }
+    },
+    "Live voice chat needs your own Gemini, OpenAI, xAI or Qwen API key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحادثة الصوتية المباشرة تحتاج مفتاح API خاصاً بك من Gemini أو OpenAI أو xAI أو Qwen"
+          }
+        }
+      }
+    },
+    "Automatic uses your selected voice-capable AI provider when its API key is saved. Qwen Live requires its own workspace setup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوضع التلقائي يستخدم مزوّد الذكاء الاصطناعي الصوتي الذي اخترته عند حفظ مفتاحه. يتطلب Qwen Live إعداد مساحة عمل خاصة به."
+          }
+        }
+      }
+    },
+    "Live voice chat runs on your own Gemini, OpenAI, xAI or Qwen API key. Add one in AI settings to talk to log meals and ask about your progress." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحادثة الصوتية المباشرة تعمل بمفتاح API خاص بك من Gemini أو OpenAI أو xAI أو Qwen. أضف مفتاحاً في إعدادات الذكاء الاصطناعي لتسجّل وجباتك بالكلام وتسأل عن تقدّمك."
+          }
+        }
+      }
+    },
+    "Add your %@ API key in AI settings to talk through %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مفتاح API الخاص بك من %1$@ في إعدادات الذكاء الاصطناعي لتتحدث عبر %2$@."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

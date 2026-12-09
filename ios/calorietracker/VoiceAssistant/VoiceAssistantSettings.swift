@@ -287,6 +287,14 @@ extension VoiceAssistantProviderChoice {
 }
 
 extension VoiceAssistantRouting {
+    /// True when live voice chat can start (the user's own key is set up). Lugma AI has
+    /// no live voice backend, so the in-app voice shortcuts stay hidden without a key.
+    @MainActor
+    static var isAvailable: Bool {
+        if case .ready(let provider) = current(), provider != .hosted { return true }
+        return false
+    }
+
     /// Resolves the route from the app's saved settings, keys and subscription.
     @MainActor
     static func current(settings: VoiceAssistantSettings = VoiceAssistantSettings()) -> VoiceAssistantRoute {

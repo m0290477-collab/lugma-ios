@@ -327,7 +327,7 @@ struct ContentView: View {
             )
                 .tag(AppTab.home)
                 .tabItem {
-                    Image(systemName: "house.fill")
+                    Image(systemName: "fork.knife.circle.fill")
                     Text("Home")
                 }
 
@@ -335,7 +335,7 @@ struct ContentView: View {
                 ProgressTabView(progressOverviewMode: $progressOverviewMode)
                     .tag(AppTab.progress)
                     .tabItem {
-                        Image(systemName: "chart.bar.fill")
+                        Image(systemName: "chart.line.uptrend.xyaxis")
                         Text("Progress")
                     }
             }
@@ -344,7 +344,7 @@ struct ContentView: View {
                 ChatView()
                     .tag(AppTab.coach)
                     .tabItem {
-                        Image(systemName: "bubble.left.and.bubble.right.fill")
+                        Image(systemName: "sparkles")
                         Text("Coach")
                     }
             }
@@ -358,7 +358,7 @@ struct ContentView: View {
             )
                 .tag(AppTab.settings)
                 .tabItem {
-                    Image(systemName: "gearshape.fill")
+                    Image(systemName: "slider.horizontal.3")
                     Text("Settings")
                 }
                 .badge(unreadStoreUpdate == nil ? nil : Text(verbatim: "•"))
@@ -1319,7 +1319,7 @@ private var dailyStepsTaskKey: String {
     private var homeActionBar: some View {
         VStack(alignment: .trailing, spacing: 12) {
             // The live session uses its own floating controls.
-            if !voiceAssistant.isActive, !hideVoiceShortcut {
+            if !voiceAssistant.isActive, !hideVoiceShortcut, VoiceAssistantRouting.isAvailable {
                 VoiceAssistantHomeButton(controller: voiceAssistant)
             }
             HStack(spacing: 10) {
@@ -1330,8 +1330,9 @@ private var dailyStepsTaskKey: String {
                         } label: {
                             Image(systemName: method.systemImageName)
                                 .frame(width: 48, height: 48)
-                                .foregroundStyle(.white)
-                                .background(AppColors.calorie, in: Circle())
+                                .foregroundStyle(AppColors.calorie)
+                                .background(AppColors.appCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .shadow(color: Color.black.opacity(0.08), radius: 6, y: 3)
                         }
                         .accessibilityLabel(method.title)
                     }
@@ -1387,10 +1388,14 @@ private var dailyStepsTaskKey: String {
             }
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 26, weight: .semibold))
+                .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 60, height: 60)
-                .background(AppColors.calorie, in: Circle())
+                .background(LinearGradient(colors: [AppColors.calorie, AppColors.lugmaTealLight], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Circle().fill(AppColors.saffron).frame(width: 12, height: 12).offset(x: 3, y: -3)
+                }
         }
         .menuOrder(.fixed)
         .accessibilityIdentifier("home.add")
@@ -1792,6 +1797,10 @@ private var dailyStepsTaskKey: String {
             }
     }
 
+    private var homeMacroColumns: [GridItem] {
+        [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+    }
+
     private var homeListBase: some View {
         @Bindable var navigator = assistantNavigator
         return Group {
@@ -1837,7 +1846,6 @@ private var dailyStepsTaskKey: String {
                             launchFillEpoch: launchFillEpoch
                         )
                             .frame(maxWidth: .infinity)
-                            .padding(.top, -8)
                             .contentShape(Rectangle())
                             .task(id: homeBurnRefreshToken) {
                                 await refreshHomeBurnLine()
@@ -1848,7 +1856,7 @@ private var dailyStepsTaskKey: String {
                                 .accessibilityIdentifier("home.steps")
                         }
 
-                        HStack(alignment: .top, spacing: 4) {
+                        LazyVGrid(columns: homeMacroColumns, spacing: 8) {
                             ForEach(displayedHomeNutrients) { nutrient in
                                 MacroVerticalBar(
                                     label: nutrient.displayName,
@@ -1872,7 +1880,6 @@ private var dailyStepsTaskKey: String {
                                 )
                             }
                         }
-                        .padding(.vertical, 4)
                         .contentShape(Rectangle())
 
                         Group {
@@ -1884,7 +1891,7 @@ private var dailyStepsTaskKey: String {
                                     .font(.caption2)
                                 Spacer()
                             }
-                            .foregroundStyle(AppColors.calorie.opacity(0.6))
+                            .foregroundStyle(AppColors.calorie)
                         }
                         .contentShape(Rectangle())
                         .overlay { DiaryNutritionTapTarget { showNutritionDetail = true } }
@@ -1893,7 +1900,9 @@ private var dailyStepsTaskKey: String {
                         .accessibilityAction { showNutritionDetail = true }
                         .accessibilityIdentifier("home.viewMore")
                     }
+                    .padding(16)
                     .frame(maxWidth: .infinity)
+                    .background(LugmaHomeCardBackground())
                     .contentShape(Rectangle())
                     .simultaneousGesture(daySwipeGesture)
                     .listRowBackground(Color.clear)
@@ -2082,7 +2091,7 @@ private var dailyStepsTaskKey: String {
             .task(id: dailyStepsTaskKey) {
                 await refreshDailySteps()
             }
-            .contentMargins(.bottom, isFoodSelectionMode ? 8 : (voiceAssistant.isActive || hideVoiceShortcut ? 96 : 168), for: .scrollContent)
+            .contentMargins(.bottom, isFoodSelectionMode ? 8 : (voiceAssistant.isActive || hideVoiceShortcut || !VoiceAssistantRouting.isAvailable ? 96 : 168), for: .scrollContent)
             .sensoryFeedback(.selection, trigger: selectedFoodIDs) { _, selection in
                 !selection.isEmpty
             }

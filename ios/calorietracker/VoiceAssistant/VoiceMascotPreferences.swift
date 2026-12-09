@@ -106,7 +106,7 @@ struct VoiceMascotOptions: Codable, Equatable {
 }
 
 struct VoiceMascotProfile: Equatable {
-    var mascot = VoiceMascot.brulee
+    var mascot = VoiceMascot.orb
     var options = VoiceMascotOptions()
 
     var name: String {
@@ -136,8 +136,9 @@ struct VoiceMascotPreferences: Codable, Equatable {
         profiles = (try? values.decode([String: VoiceMascotOptions].self, forKey: .profiles)) ?? [:]
     }
 
+    /// Lugma has one voice mark; the inherited character choices are retired.
     var profile: VoiceMascotProfile {
-        profile(for: selected)
+        profile(for: .orb)
     }
 
     func profile(for mascot: VoiceMascot) -> VoiceMascotProfile {

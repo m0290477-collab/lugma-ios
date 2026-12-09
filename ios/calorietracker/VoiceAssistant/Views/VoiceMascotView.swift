@@ -51,7 +51,9 @@ struct VoiceMascotPose {
     }
 }
 
-/// Transparent sprite with separately animated eyelids and an audio-driven mouth.
+/// Lugma's voice mark: the round khubz on a teal disc with a soft ring that
+/// breathes while idle, follows the voice level while talking, and turns while
+/// thinking. Replaces the inherited character sprites and the shader orb.
 struct VoiceMascotView: View {
     var mode: LiveOrbMode
     var profile = VoiceMascotProfile()
@@ -64,97 +66,59 @@ struct VoiceMascotView: View {
     private var animated: Bool { !reduceMotion && animationActive }
 
     var body: some View {
-        if profile.mascot == .orb {
-            LiveOrbView(
-                mode: mode,
-                levelSource: animated ? level : nil,
-                tint: profile.options.color.rgb.map { Color(hex: UInt($0)) } ?? AppColors.calorie,
-                isPaused: !animated,
-                minimumFrameInterval: 1.0 / 30,
-                clearBackground: true
-            )
-            .scaleEffect(1 / 0.56)
-        } else {
-            sprite
-        }
-    }
-
-    private var sprite: some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
-            let mascot = profile.mascot
-            let pose = VoiceMascotPose.sample(mode: mode, time: time, level: animated ? level() : 0,
-                                              animated: animated,
-                                              phase: Double((VoiceMascot.allCases.firstIndex(of: mascot) ?? 1) - 1) * 0.17)
-            let color = profile.options.color.rgb.map { Color(hex: UInt($0)) }
-                ZStack {
-                    Image(mascot.asset).resizable()
-                    if let color {
-                        Image(mascot.asset + "Color").resizable().renderingMode(.template)
-                            .foregroundStyle(color)
-                    }
-                    if pose.blink > 0 {
-                        ZStack {
-                            Image(mascot.asset + "Blink").resizable()
-                            if let color, mascot != .brulee {
-                                Image(mascot.asset + "BlinkColor").resizable().renderingMode(.template)
-                                    .foregroundStyle(color)
-                            }
-                        }
-                        .compositingGroup()
-                        .opacity(pose.blink)
-                    }
-                    Canvas { canvas, size in
-                        let side = size.width
-                        let x = side * mascot.mouth.x
-                        let y = side * mascot.mouth.y
-                        let ink = Color(red: 0.23, green: 0.015, blue: 0.15)
-                        let halfWidth = side * (0.031 + pose.mouth * 0.022)
-                        if pose.mouth < 0.06 {
-                            let smile = Path { path in
-                                path.move(to: CGPoint(x: x - halfWidth, y: y))
-                                path.addQuadCurve(to: CGPoint(x: x + halfWidth, y: y),
-                                                  control: CGPoint(x: x, y: y + side * 0.022))
-                            }
-                            canvas.stroke(smile, with: .color(ink),
-                                          style: StrokeStyle(lineWidth: side * 0.009, lineCap: .round))
-                        } else {
-                            let h = side * (0.012 + pose.mouth * 0.055)
-                            let mouth = Path { path in
-                                path.move(to: CGPoint(x: x - halfWidth, y: y))
-                                path.addQuadCurve(to: CGPoint(x: x + halfWidth, y: y),
-                                                  control: CGPoint(x: x, y: y - h * 0.68))
-                                path.addQuadCurve(to: CGPoint(x: x - halfWidth, y: y),
-                                                  control: CGPoint(x: x, y: y + h * 1.55))
-                                path.closeSubpath()
-                            }
-                            canvas.fill(mouth, with: .color(ink))
-                            if pose.mouth > 0.32 {
-                                let tongue = CGRect(x: x - halfWidth * 0.49, y: y + h * 0.35,
-                                                    width: halfWidth * 0.98, height: h * 0.30)
-                                canvas.fill(Path(ellipseIn: tongue),
-                                            with: .color(Color(red: 1, green: 0.35, blue: 0.55)))
-                            }
-                        }
-                    }
-                }
-                .frame(width: side, height: side)
-                .scaleEffect(x: 1 - 0.65 * pose.stretch, y: 1 + pose.stretch, anchor: .bottom)
-                .rotationEffect(.degrees(pose.tilt * (compact ? 1.45 : 1)))
-                .offset(y: side * pose.bob * (compact ? 1.3 : 1))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            let raw = animated ? level() : 0
+            let voice = raw.isFinite ? min(max(raw, 0), 1) : 0
+            let breath = animated ? (sin(time * 1.8) + 1) / 2 : 0
+            let ringScale = Self.ringScale(mode: mode, voice: voice, breath: breath)
+            ZStack {
+                Circle()
+                    .fill(LugmaVoiceMarkStyle.teal.opacity(0.18))
+                    .scaleEffect(ringScale)
+                Circle()
+                    .trim(from: 0, to: mode == .thinking ? 0.7 : 1)
+                    .stroke(LugmaVoiceMarkStyle.saffron.opacity(mode == .idle ? 0.55 : 0.9),
+                            style: StrokeStyle(lineWidth: max(2, side * 0.035), lineCap: .round))
+                    .rotationEffect(.degrees(mode == .thinking ? time * 220 : -90))
+                    .scaleEffect(ringScale * 0.98)
+                Circle()
+                    .fill(LinearGradient(colors: [LugmaVoiceMarkStyle.teal, LugmaVoiceMarkStyle.tealLight],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .scaleEffect(0.74)
+                    .shadow(color: LugmaVoiceMarkStyle.teal.opacity(0.35), radius: side * 0.06, y: side * 0.03)
+                Image("LugmaBread")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: side * 0.46, height: side * 0.46)
+                    .scaleEffect(mode == .speaking ? 1 + 0.06 * voice : 1)
+            }
+            .frame(width: side, height: side)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .task(id: animated) {
             guard animated else { return }
-            // The secondary, non-key window can suspend a SwiftUI animation timeline.
-            // Tick only this view from a cancellable clock while its owner is active.
             let start = ProcessInfo.processInfo.systemUptime
             while !Task.isCancelled {
                 time = ProcessInfo.processInfo.systemUptime - start
-                do { try await Task.sleep(for: .milliseconds(compact && mode == .idle ? 60 : 33)) }
+                do { try await Task.sleep(for: .milliseconds(compact && mode == .idle ? 80 : 40)) }
                 catch { return }
             }
         }
         .accessibilityHidden(true)
     }
+
+    private static func ringScale(mode: LiveOrbMode, voice: Double, breath: Double) -> Double {
+        switch mode {
+        case .idle: return 0.86 + 0.05 * breath
+        case .listening, .speaking: return 0.88 + 0.12 * voice
+        case .thinking: return 0.9
+        }
+    }
+}
+
+enum LugmaVoiceMarkStyle {
+    static let teal = Color(hex: 0x0E8C7A)
+    static let tealLight = Color(hex: 0x2DBE9E)
+    static let saffron = Color(hex: 0xF2A93B)
 }

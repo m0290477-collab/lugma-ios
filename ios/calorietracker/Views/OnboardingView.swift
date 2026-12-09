@@ -137,14 +137,20 @@ struct OnboardingView: View {
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
                                 Capsule()
-                                    .fill(Color.primary.opacity(0.08))
+                                    .fill(AppColors.calorie.opacity(0.12))
                                 Capsule()
-                                    .fill(Color.primary)
+                                    .fill(LinearGradient(colors: [AppColors.calorie, AppColors.saffron], startPoint: .leading, endPoint: .trailing))
                                     .frame(width: geo.size.width * CGFloat(step) / CGFloat(totalSteps - 1))
                                     .animation(.snappy, value: step)
                             }
                         }
-                        .frame(height: 4)
+                        .frame(height: 6)
+
+                        Image("LugmaBread")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
+                            .accessibilityHidden(true)
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
@@ -193,10 +199,11 @@ struct OnboardingView: View {
         } label: {
             Text(title)
                 .font(.system(.body, design: .rounded, weight: .semibold))
-                .foregroundStyle(Color(.systemBackground))
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 54)
-                .background(Color.primary, in: Capsule())
+                .background(LinearGradient(colors: AppColors.calorieGradient, startPoint: .leading, endPoint: .trailing),
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 36)
@@ -261,35 +268,38 @@ struct OnboardingView: View {
     private var welcomeStep: some View {
         VStack(spacing: 0) {
             Spacer()
-            VStack(spacing: 20) {
-                Image("onboardingLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 120, height: 120)
+            VStack(alignment: .leading, spacing: 18) {
+                welcomeMark
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 6)
 
-                VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: "Lugma · لقمة")
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .foregroundStyle(AppColors.saffron)
                     Text("Eat Smart,")
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
                     Text("Live Better")
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .foregroundStyle(
-                            LinearGradient(colors: AppColors.calorieGradient, startPoint: .leading, endPoint: .trailing)
-                        )
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .foregroundStyle(AppColors.calorie)
                 }
                 Text("Just snap, track, and thrive.\nYour nutrition, simplified.")
                     .font(.system(.callout, design: .rounded))
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
 
                 // Quick feature tour — everything is free and already unlocked.
-                VStack(alignment: .leading, spacing: 12) {
-                    welcomeFeatureRow(icon: "camera.fill", text: "Snap a photo — AI logs it")
-                    welcomeFeatureRow(icon: "bubble.left.and.bubble.right.fill", text: "Coach that knows your data")
-                    welcomeFeatureRow(icon: "dumbbell.fill", text: "870+ exercise library")
-                    welcomeFeatureRow(icon: "applewatch", text: "Widgets & Apple Watch")
+                Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                    GridRow {
+                        welcomeFeatureRow(icon: "camera.fill", text: "Snap a photo — AI logs it")
+                        welcomeFeatureRow(icon: "sparkles", text: "Coach that knows your data")
+                    }
+                    GridRow {
+                        welcomeFeatureRow(icon: "dumbbell.fill", text: "870+ exercise library")
+                        welcomeFeatureRow(icon: "applewatch", text: "Widgets & Apple Watch")
+                    }
                 }
-                .padding(.top, 8)
             }
+            .padding(.horizontal, 24)
             Spacer()
 
             VStack(spacing: 6) {
@@ -304,7 +314,7 @@ struct OnboardingView: View {
                             LinearGradient(colors: AppColors.calorieGradient, startPoint: .leading, endPoint: .trailing)
                         )
                         .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
 
                 Button {
@@ -1588,10 +1598,11 @@ struct OnboardingView: View {
             } label: {
                 Text("Let's get started!")
                     .font(.system(.body, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color(.systemBackground))
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
-                    .background(Color.primary, in: Capsule())
+                    .background(LinearGradient(colors: AppColors.calorieGradient, startPoint: .leading, endPoint: .trailing),
+                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 36)
@@ -1671,6 +1682,10 @@ struct OnboardingView: View {
 
     private func stepHeader(title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            Capsule()
+                .fill(AppColors.saffron)
+                .frame(width: 32, height: 4)
+                .padding(.bottom, 4)
             Text(title).font(.system(size: 28, weight: .bold, design: .rounded))
             if !subtitle.isEmpty {
                 Text(subtitle).font(.system(.callout, design: .rounded)).foregroundStyle(.secondary)
@@ -1683,8 +1698,10 @@ struct OnboardingView: View {
     private func selectionCard(icon: String, title: String, subtitle: String? = nil, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 16) {
-                Image(systemName: icon).font(.system(size: 22))
-                    .foregroundStyle(isSelected ? Color.primary : .secondary).frame(width: 40)
+                Image(systemName: icon).font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(isSelected ? Color.white : AppColors.calorie)
+                    .frame(width: 40, height: 40)
+                    .background(isSelected ? AppColors.calorie : AppColors.calorie.opacity(0.12), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(.primary)
                     if let subtitle {
@@ -1693,17 +1710,19 @@ struct OnboardingView: View {
                 }
                 Spacer()
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle").font(.system(size: 22))
-                    .foregroundStyle(isSelected ? Color.primary : Color.secondary.opacity(0.3))
+                    .foregroundStyle(isSelected ? AppColors.saffron : Color.secondary.opacity(0.3))
             }
-            .padding(16)
-            .background(AppColors.appCard, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(isSelected ? Color.primary : Color.clear, lineWidth: 2))
+            .padding(14)
+            .background(isSelected ? AppColors.calorie.opacity(0.08) : AppColors.appCard,
+                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(isSelected ? AppColors.calorie : Color.clear, lineWidth: 2))
         }.buttonStyle(.plain)
     }
 
     private func healthFeatureRow(icon: String, label: String) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(.secondary).frame(width: 28)
+            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(AppColors.calorie).frame(width: 28)
             Text(LocalizedDisplayText.text(label)).font(.system(.body, design: .rounded)).foregroundStyle(.primary)
         }
     }
@@ -1715,14 +1734,38 @@ struct OnboardingView: View {
     }
 
     private func welcomeFeatureRow(icon: String, text: String) -> some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(AppColors.calorie)
-                .frame(width: 26)
+                .foregroundStyle(AppColors.saffron)
+                .frame(width: 32, height: 32)
+                .background(AppColors.saffron.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             Text(LocalizedDisplayText.text(text))
-                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+        .padding(12)
+        .background(AppColors.appCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private var welcomeMark: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [AppColors.lugmaTeal, AppColors.lugmaTealLight], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle()
+                .strokeBorder(AppColors.saffron.opacity(0.8), lineWidth: 3)
+                .padding(-8)
+            Image("LugmaBread")
+                .resizable()
+                .scaledToFit()
+                .padding(26)
+        }
+        .frame(width: 124, height: 124)
+        .shadow(color: AppColors.lugmaTeal.opacity(0.3), radius: 16, y: 8)
+        .accessibilityHidden(true)
     }
 }
 

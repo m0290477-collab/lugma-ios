@@ -39,33 +39,17 @@ struct VoiceAssistantSettingsView: View {
     }
 
     var body: some View {
-        let mascots = VoiceMascotPreferences.decode(mascotRaw)
         List {
             Section {
-                VoiceMascotGallery(preferences: mascots) { selection in
-                    guard selection != mascots.selected else { return }
-                    var updated = VoiceMascotPreferences.decode(mascotRaw)
-                    updated.selected = selection
-                    mascotRaw = updated.encoded
-                    AppHaptics.selection()
+                HStack(spacing: 14) {
+                    VoiceMascotView(mode: .idle)
+                        .frame(width: 56, height: 56)
+                    Text("Live voice chat runs on your own Gemini, OpenAI, xAI or Qwen API key. Lugma AI covers photo, text and voice-note logging.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                NavigationLink {
-                    VoiceMascotSettingsView()
-                } label: {
-                    Label {
-                        HStack {
-                            Text("Customize")
-                            Spacer()
-                            Text(verbatim: mascots.profile.name)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "face.smiling").foregroundStyle(AppColors.calorie)
-                    }
-                }
-                .accessibilityIdentifier("settings.voiceAssistant.mascot")
-            } header: {
-                Text("Mascot", tableName: "VoiceMascot")
+                .padding(.vertical, 4)
             }
             .listRowBackground(AppColors.appCard)
             providerSection
@@ -74,9 +58,6 @@ struct VoiceAssistantSettingsView: View {
             }
             languageSection
             behaviorSection
-            if rc.hasHostedEntitlement || choice == .hosted {
-                minutesSection
-            }
             shortcutsSection
         }
         .scrollContentBackground(.hidden)
@@ -114,7 +95,7 @@ struct VoiceAssistantSettingsView: View {
     private var providerSection: some View {
         Section {
             Picker(selection: $choice) {
-                ForEach(VoiceAssistantProviderChoice.allCases) { option in
+                ForEach(VoiceAssistantProviderChoice.allCases.filter { $0 != .hosted }) { option in
                     Text(option.localizedName).tag(option)
                 }
             } label: {
@@ -143,7 +124,7 @@ struct VoiceAssistantSettingsView: View {
         } header: {
             Text("Provider")
         } footer: {
-            Text("Automatic uses the selected voice-capable AI provider when configured. Otherwise, it uses Lugma with a Plus or Pro plan. Qwen Live requires its own workspace setup.")
+            Text("Automatic uses your selected voice-capable AI provider when its API key is saved. Qwen Live requires its own workspace setup.")
         }
         .listRowBackground(AppColors.appCard)
     }
@@ -177,22 +158,21 @@ struct VoiceAssistantSettingsView: View {
                     .foregroundStyle(.secondary)
             case .needsSubscription:
                 Label {
-                    Text("Lugma voice needs a Plus or Pro plan")
+                    Text("Live voice chat needs your own Gemini, OpenAI, xAI or Qwen API key")
                 } icon: {
-                    Image(systemName: "lock.fill")
+                    Image(systemName: "key.slash")
                         .foregroundStyle(.orange)
                 }
                 .foregroundStyle(.secondary)
-                subscribeButton
+                addKeyLink
             case .noProvider:
                 Label {
-                    Text("Subscribe to Plus or Pro, or add a Gemini, OpenAI, xAI or Qwen API key")
+                    Text("Live voice chat needs your own Gemini, OpenAI, xAI or Qwen API key")
                 } icon: {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(.orange)
                 }
                 .foregroundStyle(.secondary)
-                subscribeButton
                 addKeyLink
             }
         }

@@ -70,6 +70,7 @@ struct calorietrackerApp: App {
         // Derive the split height/weight unit prefs from the legacy useMetric flag
         // before any view reads them.
         UnitPreferenceMigration.runIfNeeded()
+        LugmaTabBarStyle.apply()
         AIProviderSettings.migrateLegacyGeminiModelsIfNeeded()
         SpeechSettings.migrateMatchingPrimaryProviderIfNeeded()
         AIProviderSettings.migrateFallbackBaseURLsIfNeeded()

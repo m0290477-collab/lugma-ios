@@ -106,25 +106,34 @@ struct WeekEnergyStrip: View {
                 selectedDate = date
             }
         } label: {
-            VStack(spacing: 6) {
-                Text(date.formatted(.dateTime.weekday(.narrow)))
-                    .font(.system(.caption2, design: .rounded, weight: .medium))
-                    .foregroundStyle(isSelected ? AppColors.calorie : Color.secondary.opacity(0.6))
+            VStack(spacing: 4) {
+                Text(date.formatted(.dateTime.weekday(.abbreviated)))
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(isSelected ? Color.white.opacity(0.85) : Color.secondary)
 
                 Text(date.formatted(.dateTime.day()))
-                    .font(.system(.body, design: .rounded, weight: .semibold))
-                    .foregroundStyle(isSelected ? .white : (isToday ? AppColors.calorie : .primary))
-                    .frame(width: 36, height: 36)
-                    .background {
-                        if isSelected {
-                            Circle()
-                                .fill(LinearGradient(colors: AppColors.calorieGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
-                                .shadow(color: AppColors.calorie.opacity(0.35), radius: 6, y: 3)
-                        } else if isToday {
-                            Circle()
-                                .strokeBorder(AppColors.calorie.opacity(0.35), lineWidth: 1.5)
-                        }
-                    }
+                    .font(.system(.callout, design: .rounded, weight: .bold))
+                    .foregroundStyle(isSelected ? .white : .primary)
+
+                Circle()
+                    .fill(isToday ? AppColors.saffron : Color.clear)
+                    .frame(width: 5, height: 5)
+            }
+            .frame(minWidth: 34, maxWidth: 44, minHeight: 64, maxHeight: 64)
+            .padding(.horizontal, 2)
+            .background {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isSelected
+                          ? AnyShapeStyle(LinearGradient(colors: AppColors.calorieGradient, startPoint: .top, endPoint: .bottom))
+                          : AnyShapeStyle(AppColors.appCard))
+            }
+            .overlay {
+                if isToday && !isSelected {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(AppColors.saffron.opacity(0.7), lineWidth: 1.5)
+                }
             }
         }
         .accessibilityLabel(Text(date.formatted(date: .complete, time: .omitted)))
@@ -553,8 +562,8 @@ struct MacroCard: View {
     }
 }
 
-/// Semicircle speedometer-style gauge for total calories — segmented (dashed) accent arc with the
-/// calorie count, "Calories" label, and remaining read out in the center. Flat, no card.
+/// Lugma's calorie summary: a full progress ring (accent → saffron) with the eaten count
+/// inside, and the remaining amount and daily goal beside it.
 struct CalorieGauge: View {
     let eaten: Int
     let goal: Int
@@ -565,8 +574,8 @@ struct CalorieGauge: View {
 
     // Keep the calorie dome as Home's signature, but at a tighter proportion so the first
     // meal enters the initial viewport sooner. Android uses the same 240 / 14 geometry.
-    private let diameter: CGFloat = 240
-    private let lineWidth: CGFloat = 14
+    private let diameter: CGFloat = 132
+    private let lineWidth: CGFloat = 13
 
     @State private var shownProgress: Double = 0
     @State private var lastEpoch = 0
@@ -595,76 +604,85 @@ struct CalorieGauge: View {
         energyUnit == .kj ? String(localized: "Kilojoules") : LocalizedDisplayText.text("Calories")
     }
 
-    private var dashedStroke: StrokeStyle {
-        StrokeStyle(lineWidth: lineWidth, lineCap: .butt, dash: [4, 6])
+    private var isOver: Bool { goal > 0 && eaten > goal }
+
+    private var ringColors: [Color] {
+        isOver ? AppColors.fatGradient : [AppColors.calorie, AppColors.saffron]
     }
 
     var body: some View {
-        ZStack {
-            // Top-semicircle track (9 o'clock -> 12 -> 3 o'clock). The .padding keeps the stroke
-            // inside the frame so the arc ends aren't clipped flat on each side.
-            Circle()
-                .trim(from: 0.5, to: 1.0)
-                .stroke(AppColors.calorie.opacity(0.12), style: dashedStroke)
-                .padding(lineWidth / 2)
-
-            // Progress sweep — driven by shownProgress so it fills from zero on app open.
-            Circle()
-                .trim(from: 0.5, to: 0.5 + 0.5 * shownProgress)
-                .stroke(
-                    LinearGradient(colors: AppColors.calorieGradient,
-                                   startPoint: .leading, endPoint: .trailing),
-                    style: dashedStroke
-                )
-                .padding(lineWidth / 2)
-                .shadow(color: AppColors.calorie.opacity(0.35), radius: 6, y: 2)
-                // Implicit animation on the trim — the reliable way to animate a
-                // Shape's .trim (withAnimation from an async block does not take here).
-                .animation(.spring(response: 0.9, dampingFraction: 0.85), value: shownProgress)
-
-            // Readout, lifted up into the dome so nothing is cropped at the bottom.
-            VStack(spacing: 2) {
-                Text(heading)
-                    .font(.system(.caption, design: .rounded, weight: .semibold))
-                    .textCase(.uppercase)
-                    .tracking(0.5)
-                    .foregroundStyle(.secondary)
-
-                Text(shownEaten.formatted())
-                    .font(.system(size: 50, weight: .bold, design: .rounded))
-                    .foregroundStyle(
-                        LinearGradient(colors: AppColors.calorieGradient,
-                                       startPoint: .topLeading, endPoint: .bottomTrailing)
-                    )
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: shownEaten)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-
-                HStack(spacing: 5) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 11, weight: .semibold))
+        HStack(spacing: 18) {
+            ring
+            VStack(alignment: .leading, spacing: 10) {
+                Label {
                     Text(statusText)
-                        .font(.system(.footnote, design: .rounded, weight: .semibold))
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(isOver ? AppColors.fat : .primary)
+                } icon: {
+                    Image(systemName: "flame.fill")
+                        .foregroundStyle(AppColors.saffron)
                 }
-                .foregroundStyle(AppColors.calorie)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Daily goal")
+                        .font(.system(.caption, design: .rounded, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Text(goal > 0 ? shownGoal.formatted() : "–")
+                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.primary)
+                }
 
                 if let burnLine {
                     Text(burnLine)
                         .font(.system(.caption2, design: .rounded, weight: .medium))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .offset(y: -diameter * 0.14)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(width: diameter, height: diameter)
-        .frame(height: diameter * 0.58, alignment: .top)
-        .clipped()
         .onAppear {
             if lastEpoch != launchFillEpoch { playLaunchFill() } else { shownProgress = progress }
         }
         .onChange(of: launchFillEpoch) { _, _ in playLaunchFill() }
         .onChange(of: progress) { _, newValue in shownProgress = newValue }
+    }
+
+    private var ring: some View {
+        ZStack {
+            Circle()
+                .stroke(AppColors.calorie.opacity(0.12), lineWidth: lineWidth)
+            Circle()
+                .trim(from: 0, to: max(0.001, shownProgress))
+                .stroke(
+                    AngularGradient(colors: ringColors, center: .center,
+                                    startAngle: .degrees(0), endAngle: .degrees(360 * max(shownProgress, 0.05))),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .animation(.spring(response: 0.9, dampingFraction: 0.85), value: shownProgress)
+            VStack(spacing: 0) {
+                Text(shownEaten.formatted())
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: shownEaten)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(heading)
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .padding(.horizontal, lineWidth + 6)
+        }
+        .frame(width: diameter, height: diameter)
+        .padding(lineWidth / 2)
+        .accessibilityElement(children: .combine)
     }
 
     /// Snap to empty, then let the arc's implicit .animation spring it up to the
@@ -678,8 +696,8 @@ struct CalorieGauge: View {
     }
 }
 
-/// A single macro shown as a vertical fill bar (rounded tube) that fills bottom-up toward the goal.
-/// Value above, name + goal beneath.
+/// A single macro as a horizontal pill: name and amount on top, a fill bar that follows the
+/// reading direction (right-to-left in Arabic), and what's left beneath.
 struct MacroVerticalBar: View {
     let label: String
     let current: Double
@@ -689,8 +707,7 @@ struct MacroVerticalBar: View {
     /// Increments when the app is opened; drives the fill-from-zero reveal.
     var launchFillEpoch: Int = 0
 
-    private let barWidth: CGFloat = 16
-    private let barHeight: CGFloat = 64
+    private let barHeight: CGFloat = 7
 
     @State private var shownProgress: CGFloat = 0
     @State private var lastEpoch = 0
@@ -707,41 +724,45 @@ struct MacroVerticalBar: View {
         return difference > 0 ? String(localized: "\(amount)\(unit) left") : String(localized: "\(amount)\(unit) over")
     }
 
+    private var tint: Color { gradient.first ?? AppColors.calorie }
+
     var body: some View {
-        VStack(spacing: 8) {
-            Text(MacroValueFormatter.string(current))
-                .font(.system(.callout, design: .rounded, weight: .bold))
-                .foregroundStyle(
-                    LinearGradient(colors: gradient, startPoint: .top, endPoint: .bottom)
-                )
-                .contentTransition(.numericText())
-                .animation(.snappy, value: current)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-
-            ZStack(alignment: .bottom) {
-                Capsule()
-                    .fill(AppColors.calorie.opacity(0.12))
-                    .frame(width: barWidth, height: barHeight)
-
-                Capsule()
-                    .fill(LinearGradient(colors: gradient, startPoint: .bottom, endPoint: .top))
-                    .frame(width: barWidth, height: max(barWidth, barHeight * shownProgress))
-                    .shadow(color: (gradient.first ?? AppColors.calorie).opacity(0.4), radius: 5)
-            }
-
-            VStack(spacing: 1) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(LocalizedDisplayText.text(label))
                     .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
-                Text(statusText)
-                    .font(.system(.caption2, design: .rounded, weight: .medium))
-                    .foregroundStyle(current > goal && goal > 0 ? AppColors.calorie : .secondary)
+                Spacer(minLength: 4)
+                Text(MacroValueFormatter.string(current))
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .foregroundStyle(tint)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: current)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(tint.opacity(0.15))
+                    Capsule()
+                        .fill(LinearGradient(colors: gradient, startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(barHeight, geo.size.width * shownProgress))
+                }
+            }
+            .frame(height: barHeight)
+
+            Text(statusText)
+                .font(.system(.caption2, design: .rounded, weight: .medium))
+                .foregroundStyle(current > goal && goal > 0 ? AppColors.fat : .secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onAppear {
             if lastEpoch != launchFillEpoch { playLaunchFill() } else { shownProgress = progress }
         }
@@ -779,5 +800,23 @@ struct DailyStepsRow: View {
 
     private var stepsLabel: String {
         String(localized: "\(steps) steps")
+    }
+}
+
+// MARK: - Lugma card
+
+/// The Home dashboard card: the app card colour with a thin teal→saffron top edge.
+struct LugmaHomeCardBackground: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(AppColors.appCard)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [AppColors.calorie, AppColors.saffron], startPoint: .leading, endPoint: .trailing)
+                    .frame(height: 4)
+                    .clipShape(Capsule())
+                    .padding(.horizontal, 28)
+                    .padding(.top, 1)
+            }
+            .shadow(color: Color.black.opacity(0.06), radius: 10, y: 4)
     }
 }

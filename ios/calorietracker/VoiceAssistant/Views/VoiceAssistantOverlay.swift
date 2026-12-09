@@ -724,14 +724,8 @@ private struct VoiceAssistantAccessContent: View {
                     VoiceAssistantPanelButton(title: String(localized: "Add an API Key"), prominent: true, identifier: "voiceAssistant.access.addKey") {
                         controller.openAISettings()
                     }
-                    VoiceAssistantPanelButton(title: String(localized: "See Plus & Pro Plans"), prominent: false, identifier: "voiceAssistant.access.subscribe") {
-                        controller.sheet = .paywall
-                    }
                 } else {
-                    VoiceAssistantPanelButton(title: String(localized: "See Plus & Pro Plans"), prominent: true, identifier: "voiceAssistant.access.subscribe") {
-                        controller.sheet = .paywall
-                    }
-                    VoiceAssistantPanelButton(title: String(localized: "Add an API Key"), prominent: false, identifier: "voiceAssistant.access.addKey") {
+                    VoiceAssistantPanelButton(title: String(localized: "Add an API Key"), prominent: true, identifier: "voiceAssistant.access.addKey") {
                         controller.openAISettings()
                     }
                 }
@@ -750,12 +744,10 @@ private struct VoiceAssistantAccessContent: View {
 
     private var message: String {
         switch reason {
-        case .noProvider:
-            String(localized: "Talk to log meals, scan food and barcodes, and ask about your progress. The voice assistant runs on a Lugma Plus or Pro plan, or on your own Gemini, OpenAI, xAI or Qwen API key.")
-        case .needsSubscription:
-            String(localized: "Lugma voice is included with Plus and Pro. Subscribe, or add your own Gemini, OpenAI, xAI or Qwen API key and choose it in Settings → Voice Assistant.")
+        case .noProvider, .needsSubscription:
+            String(localized: "Live voice chat runs on your own Gemini, OpenAI, xAI or Qwen API key. Add one in AI settings to talk to log meals and ask about your progress.")
         case .missingKey(let provider):
-            String(localized: "Add your \(provider.displayName) API key in AI settings to talk through \(provider.displayName), or subscribe to Plus or Pro to use Lugma voice.")
+            String(localized: "Add your \(provider.displayName) API key in AI settings to talk through \(provider.displayName).")
         case .needsQwenSetup:
             String(localized: "Add your Singapore workspace ID and workspace API key in Settings → Voice Assistant.")
         }

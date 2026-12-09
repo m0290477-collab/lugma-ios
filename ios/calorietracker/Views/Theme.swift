@@ -172,13 +172,19 @@ enum AppColors {
     static var proteinGradient: [Color] { calorieGradient }
     static var protein: Color { calorie }
 
-    // Carbs
-    static var carbsGradient: [Color] { calorieGradient }
-    static var carbs: Color { calorie }
+    // Carbs: Lugma saffron (bread), independent of the accent theme
+    static var carbsGradient: [Color] { [Color(hex: 0xE89A2C), Color(hex: 0xF6C15B)] }
+    static var carbs: Color { Color(hex: 0xE89A2C) }
 
-    // Fat
-    static var fatGradient: [Color] { calorieGradient }
-    static var fat: Color { calorie }
+    // Fat: warm terracotta
+    static var fatGradient: [Color] { [Color(hex: 0xC8553D), Color(hex: 0xE8866B)] }
+    static var fat: Color { Color(hex: 0xC8553D) }
+
+    // Lugma brand accents (fixed; the accent theme changes `calorie` only)
+    static let lugmaTeal = Color(hex: 0x0E8C7A)
+    static let lugmaTealLight = Color(hex: 0x2DBE9E)
+    static let saffron = Color(hex: 0xF2A93B)
+    static var saffronGradient: [Color] { [Color(hex: 0xF2A93B), Color(hex: 0xF7CD6B)] }
 
     // Background: warm cream in light, system dark in dark
     static var appBackground: Color { AppAppearancePalette.shared.usesGray ? Color(hex: 0x202124) : Color("appBackground") }
