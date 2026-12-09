@@ -1,6 +1,6 @@
-# Lugma - simulator screenshots of the redesigned screens (Debug simulator build, demo data only).
-# No signing, no secrets, no upload to App Store Connect. Uploads only PNG screenshots as a
-# 1-day artifact. Manual only; delete each run after downloading.
+# Lugma v2 - UI tests + simulator screenshots (Debug simulator build, no signing, no secrets,
+# no App Store Connect). Uploads the test summary and PNG screenshots as a 1-day artifact.
+# Manual only; delete each run after downloading.
 name: screens
 on:
   workflow_dispatch:
@@ -9,6 +9,10 @@ on:
         description: "Runner label"
         required: false
         default: "macos-26"
+      tests:
+        description: "yes = run UI tests too"
+        required: false
+        default: "yes"
 permissions:
   contents: read
 concurrency:
@@ -18,59 +22,72 @@ jobs:
   screens:
     if: github.actor == 'm0290477-collab' && github.event_name == 'workflow_dispatch'
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 70
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Xcode
+      - name: Xcode + XcodeGen
         run: |
           X=$(ls -d /Applications/Xcode_2*.app | grep -vi beta | sort -V | tail -1)
           sudo xcode-select -s "$X"; xcodebuild -version
-      - name: Build Debug for the simulator
+          curl -sSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xg.zip && unzip -q /tmp/xg.zip -d /tmp/xg || brew install xcodegen
+          XG=/tmp/xg/xcodegen/bin/xcodegen; [ -x "$XG" ] || XG=$(which xcodegen)
+          "$XG" generate --spec app/project.yml
+      - name: Simulator
         run: |
-          xcodebuild -project ios/calorietracker.xcodeproj -scheme calorietracker -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim ARCHS=arm64 ONLY_ACTIVE_ARCH=YES WORKOUT_VECTORS=none CODE_SIGNING_ALLOWED=NO build > /tmp/sim.log 2>&1 || {
-            echo "==== ERRORS ===="; grep -E "error:" /tmp/sim.log | sort -u | head -80; tail -40 /tmp/sim.log | cut -c1-300; exit 1; }
-          echo "sim build ok"
-      - name: Screenshots
-        run: |
-          set -x
           DT=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devicetypes'];c=[x['identifier'] for x in d if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']];print(c[-1])")
           RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x['identifier'] for x in json.load(sys.stdin)['runtimes'] if x.get('platform')=='iOS' and x.get('isAvailable')];print(r[-1])")
           UDID=$(xcrun simctl create lugma "$DT" "$RT")
+          echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
-          APP=$(find build/sim/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
+          echo "sim $DT $RT"
+      - name: Build for testing
+        run: |
+          xcodebuild -project app/Lugma.xcodeproj -scheme Lugma -configuration Debug -destination "id=$UDID" \
+            -derivedDataPath build/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build-for-testing > /tmp/build.log 2>&1 || {
+            echo "==== ERRORS ===="; grep -E "error:" /tmp/build.log | sort -u | head -120; tail -40 /tmp/build.log | cut -c1-300; exit 1; }
+          echo "build ok"; grep -c "warning:" /tmp/build.log || true
+      - name: UI tests
+        if: inputs.tests != 'no'
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          xcodebuild -project app/Lugma.xcodeproj -scheme Lugma -destination "id=$UDID" -derivedDataPath build/dd \
+            -resultBundlePath out/tests.xcresult ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            test-without-building > /tmp/test.log 2>&1; echo "exit $?" | tee out/test_exit.txt
+          grep -E "Test Case .*(passed|failed)|error:|XCTAssert|Executed" /tmp/test.log | cut -c1-400 > out/test_summary.txt || true
+          cat out/test_summary.txt
+          mkdir -p out/test_shots
+          xcrun xcresulttool export attachments --path out/tests.xcresult --output-path out/test_shots > /dev/null 2>&1 || true
+          ls out/test_shots | head -40
+          rm -rf out/tests.xcresult
+      - name: Screenshots
+        run: |
+          APP=$(find build/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "Lugma.app" | head -1)
           xcrun simctl install "$UDID" "$APP"
-          BID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          BID=com.irqus.lugma
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
-          mkdir -p shots
-          shoot() { # scene mode [extra args...]
-            local scene=$1 mode=$2; shift 2
+          mkdir -p out/shots
+          shoot() { # name lang mode scene [onboarded]
+            local name=$1 lang=$2 mode=$3 scene=$4 ob=${5:---onboarded}
             xcrun simctl ui "$UDID" appearance "$mode"
             xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
             sleep 1
-            xcrun simctl launch "$UDID" "$BID" --ui-testing --ui-testing-reset --ui-testing-onboarded --screenshot-demo -screenshotScene "$scene" "$@"
-            sleep 14
-            xcrun simctl io "$UDID" screenshot "shots/${scene}_${mode}${SUFFIX}.png"
+            xcrun simctl launch "$UDID" "$BID" --ui-testing --screens --reset --mock-ai --demo $ob -lang "$lang" -scene "$scene"
+            sleep 9
+            xcrun simctl io "$UDID" screenshot "out/shots/${name}_${lang}_${mode}.png" > /dev/null 2>&1
           }
-          for mode in light dark; do
-            for scene in summary meals detail; do SUFFIX="" shoot "$scene" "$mode"; done
+          for lang in ar en; do
+            for mode in light dark; do
+              for scene in today scan review progress me; do shoot "$scene" "$lang" "$mode" "$scene"; done
+              shoot onboarding "$lang" "$mode" none --no-onboard
+            done
           done
-          # Onboarding welcome (not onboarded)
-          xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
-          xcrun simctl launch "$UDID" "$BID" --ui-testing --ui-testing-reset
-          sleep 12
-          xcrun simctl io "$UDID" screenshot shots/onboarding_welcome.png
-          xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
-          xcrun simctl launch "$UDID" "$BID" --ui-testing --ui-testing-reset -AppleLanguages "(ar)" -AppleLocale ar_IQ
-          sleep 12
-          xcrun simctl io "$UDID" screenshot shots/onboarding_welcome_ar.png
-          SUFFIX="_ar" shoot summary dark -AppleLanguages "(ar)" -AppleLocale ar_IQ
-          SUFFIX="_ar" shoot meals light -AppleLanguages "(ar)" -AppleLocale ar_IQ
-          ls -la shots
+          ls out/shots
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lugma-screens
-          path: shots/*.png
+          path: out
           retention-days: 1

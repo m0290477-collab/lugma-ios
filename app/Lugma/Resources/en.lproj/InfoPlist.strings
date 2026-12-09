@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Lugma";
+"NSCameraUsageDescription" = "Lugma uses the camera to recognise your meal or read a nutrition label.";
+"NSPhotoLibraryUsageDescription" = "Lugma reads the photo you pick to estimate its calories.";

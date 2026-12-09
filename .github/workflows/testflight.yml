@@ -1,4 +1,4 @@
-# Lugma - TestFlight build on GitHub-hosted macOS: fetch signing files, set build number, build IPA,
+# Lugma v2 (app/, XcodeGen project generated on the runner) - TestFlight build on GitHub-hosted macOS: fetch signing files, set build number, build IPA,
 # upload to App Store Connect for TestFlight ONLY (never submits for App Review or external testing).
 #
 # Safe for a PUBLIC repo:
@@ -85,10 +85,16 @@ jobs:
           X=$(ls -d /Applications/Xcode_2*.app | grep -vi beta | sort -V | tail -1)
           sudo xcode-select -s "$X"; xcodebuild -version
           python3 -m pip install --quiet --break-system-packages codemagic-cli-tools || python3 -m pip install --quiet codemagic-cli-tools
+      - name: Generate Xcode project (XcodeGen)
+        run: |
+          curl -sSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xg.zip && unzip -q /tmp/xg.zip -d /tmp/xg || brew install xcodegen
+          XG=/tmp/xg/xcodegen/bin/xcodegen; [ -x "$XG" ] || XG=$(which xcodegen)
+          "$XG" generate --spec app/project.yml
+          ls app
       - name: Compile check (no signing, no upload)
         if: inputs.upload == 'no'
         run: |
-          xcodebuild -project ios/calorietracker.xcodeproj -scheme calorietracker -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build > /tmp/compile.log 2>&1 || {
+          xcodebuild -project app/Lugma.xcodeproj -scheme Lugma -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build > /tmp/compile.log 2>&1 || {
             echo "==== COMPILE ERRORS ===="
             grep -E "error:" /tmp/compile.log | sort -u | head -150
             echo "==== OTHER FAILURE LINES ===="
@@ -103,22 +109,19 @@ jobs:
         run: |
           set -e
           keychain initialize
-          for S in widgets share watchkitapp watchkitapp.widgets; do
-            app-store-connect fetch-signing-files "$BUNDLE_ID.$S" --type IOS_APP_STORE --create --strict-match-identifier
-          done
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create --strict-match-identifier
           keychain add-certificates
-          xcode-project use-profiles --project ios/calorietracker.xcodeproj
+          xcode-project use-profiles --project app/Lugma.xcodeproj
       - name: Build number
         env:
           LUGMA_BUILD: ${{ inputs.build }}
         run: |
           [[ "$LUGMA_BUILD" =~ ^[0-9]{1,5}$ ]] || { echo "build must be digits"; exit 1; }
-          cd ios && agvtool new-version -all "$LUGMA_BUILD"
+          cd app && agvtool new-version -all "$LUGMA_BUILD"
       - name: Build IPA
         if: inputs.upload != 'no'
         run: |
-          xcode-project build-ipa --project ios/calorietracker.xcodeproj --scheme calorietracker || {
+          xcode-project build-ipa --project app/Lugma.xcodeproj --scheme Lugma || {
             echo "==== COMPILE ERRORS ===="
             grep -h -E "error:|: error" /tmp/xcodebuild_logs/*.log | sort -u | head -120
             exit 1

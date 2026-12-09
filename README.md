@@ -1,10 +1,11 @@
-# Lugma (لقمة) – AI calorie tracker for iOS
+# Lugma (لقمة) v2 – Arabic-first AI calorie tracker for iOS
 
-Arabic-first AI calorie tracker by IRQUS. Snap a photo, speak or type a meal, and Lugma estimates calories and macros, with Iraqi and Arab dishes understood by name.
+Snap your plate, know your calories. Lugma knows Iraqi and Arab home food (dolma, tashreeb, kubba,
+samoon, timman w marag, biryani…) in real home portions, and reads packaged labels and barcodes.
 
-- Support: https://irqus.com/lugma/support
-- Privacy: https://irqus.com/lugma/privacy
+- `app/` – SwiftUI + SwiftData app (iOS 17+). The Xcode project is generated with XcodeGen from
+  `app/project.yml` (`xcodegen generate --spec app/project.yml`).
+- `app/LugmaUITests/` – UI tests that walk every tab and flow in Arabic and English.
+- CI: `.github/workflows/screens.yml` (UI tests + screenshots), `testflight.yml` (TestFlight only).
 
-## Origin and license
-
-Lugma is a modified version of [Fud AI](https://github.com/apoorvdarshan/fud-ai) by Apoorv Darshan, used under the MIT License. Only the iOS app (`ios/`) is included here. The original copyright notice is kept in [LICENSE](LICENSE); third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ASSET_CREDITS.md](ASSET_CREDITS.md). Lugma is not affiliated with or endorsed by the Fud AI project.
+Support: https://irqus.com/lugma/support · Privacy: https://irqus.com/lugma/privacy

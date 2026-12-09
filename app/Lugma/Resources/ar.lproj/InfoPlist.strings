@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "لقمة";
+"NSCameraUsageDescription" = "تستخدم لقمة الكاميرا حتى تتعرّف على وجبتك أو تقرأ ملصق القيم الغذائية.";
+"NSPhotoLibraryUsageDescription" = "تقرأ لقمة الصورة اللي تختارها حتى تحسب سعراتها.";
