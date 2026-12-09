@@ -281,10 +281,11 @@ struct AnalyzingView: View {
             .padding(.bottom, 30)
         }
         .onAppear {
+            guard Motion.loops else { return }
             withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { sweep = true }
         }
         .task {
-            while !Task.isCancelled {
+            while !Task.isCancelled && Motion.loops {
                 try? await Task.sleep(nanoseconds: 1_100_000_000)
                 withAnimation { tipIndex = (tipIndex + 1) % tips.count }
             }

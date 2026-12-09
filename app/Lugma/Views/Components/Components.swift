@@ -45,7 +45,7 @@ struct SamoonMark: View {
             .offset(y: floating && up ? -size * 0.05 : 0)
             .rotationEffect(.degrees(floating && up ? -3 : 2))
             .onAppear {
-                guard floating else { return }
+                guard floating, Motion.loops else { return }
                 withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { up = true }
             }
             .accessibilityHidden(true)

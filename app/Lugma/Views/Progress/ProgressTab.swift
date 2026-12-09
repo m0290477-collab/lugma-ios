@@ -77,7 +77,7 @@ struct StreakCard: View {
                 Circle().fill(Palette.saffronGradient).frame(width: 64, height: 64)
                     .shadow(color: Palette.saffron.opacity(0.4), radius: 12, y: 6)
                 Image(systemName: "flame.fill").font(.system(size: 28, weight: .bold)).foregroundStyle(.white)
-                    .symbolEffect(.pulse, options: .repeating, isActive: streak > 0)
+                    .symbolEffect(.pulse, options: .repeating, isActive: streak > 0 && Motion.loops)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr("%@ day streak", String(streak)))

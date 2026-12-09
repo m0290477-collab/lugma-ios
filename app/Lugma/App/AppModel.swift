@@ -39,6 +39,12 @@ enum Launch {
     static var language: AppLanguage? { value("-lang").flatMap(AppLanguage.init(rawValue:)) }
 }
 
+/// Endless decorative animations (floating samoon, scan sweep, streak pulse). Off under UI tests:
+/// XCTest waits for the app to go idle, and a forever-animation never does.
+enum Motion {
+    static var loops: Bool { !Launch.uiTesting || Launch.args.contains("--screens") }
+}
+
 /// Feature switches. Anything unfinished stays OFF in shipped builds.
 enum Features {
     /// Lugma Pro paywall UI. No StoreKit products exist yet, so it is OFF.
