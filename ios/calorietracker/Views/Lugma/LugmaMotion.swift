@@ -55,6 +55,8 @@ final class LugmaLoopingVideoView: UIView {
 /// Device tilt for a subtle parallax on hero cards. Off when Reduce Motion is on.
 @Observable
 final class LugmaTilt {
+    /// One motion manager for the whole app.
+    static let shared = LugmaTilt()
     private(set) var x: Double = 0
     private(set) var y: Double = 0
     private let manager = CMMotionManager()
@@ -97,7 +99,7 @@ struct LugmaTiltModifier: ViewModifier {
 }
 
 extension View {
-    func lugmaTilt(_ tilt: LugmaTilt) -> some View {
+    func lugmaTilt(_ tilt: LugmaTilt = .shared) -> some View {
         modifier(LugmaTiltModifier(tilt: tilt))
     }
 }

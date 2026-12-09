@@ -52,9 +52,9 @@ struct MealsDayTotalsCard: View {
             }
             MealsProgressBar(progress: filled ? progress : 0)
             HStack(spacing: 8) {
-                MacroChip(metric: .protein, grams: protein)
-                MacroChip(metric: .carbs, grams: carbs)
-                MacroChip(metric: .fat, grams: fat)
+                MacroChip(metric: .protein, short: String(localized: "P", comment: "Abbreviation for protein."), grams: protein)
+                MacroChip(metric: .carbs, short: String(localized: "C", comment: "Abbreviation for carbs."), grams: carbs)
+                MacroChip(metric: .fat, short: String(localized: "F", comment: "Abbreviation for fat."), grams: fat)
                 Spacer(minLength: 0)
                 Button(action: onViewMore) {
                     Image(systemName: "chart.pie.fill")
@@ -69,6 +69,7 @@ struct MealsDayTotalsCard: View {
         }
         .padding(16)
         .background(LugmaCardBackground())
+        .lugmaTilt()
         .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.8).delay(0.1)) { filled = true } }
     }
 }
@@ -92,12 +93,13 @@ private struct MealsProgressBar: View {
 
 private struct MacroChip: View {
     let metric: LugmaMetric
+    let short: String
     let grams: Double
 
     var body: some View {
         HStack(spacing: 4) {
             Circle().fill(metric.color).frame(width: 8, height: 8)
-            Text("\(metric.title) \(LugmaUI.number(grams))g")
+            Text(verbatim: "\(short) \(LugmaUI.number(grams))g")
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -105,5 +107,7 @@ private struct MacroChip: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(metric.color.opacity(0.14), in: Capsule())
+        .fixedSize()
+        .accessibilityLabel(Text(verbatim: "\(metric.title) \(LugmaUI.number(grams))g"))
     }
 }

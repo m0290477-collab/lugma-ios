@@ -45,6 +45,7 @@ struct LugmaResultHero: View {
         .padding(.vertical, 18)
         .padding(.horizontal, 12)
         .background(LugmaCardBackground())
+        .lugmaTilt()
     }
 }
 

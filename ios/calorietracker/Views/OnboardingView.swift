@@ -118,8 +118,8 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: 0) {
                 if step > 0 && step < totalSteps - 1 {
-                    HStack(spacing: 16) {
-                        Button {
+                    HStack(spacing: 14) {
+                        OnboardingBackButton {
                             withAnimation(.snappy) {
                                 if step == 11, aiSubstep != .choice {
                                     aiSubstep = .choice
@@ -128,33 +128,12 @@ struct OnboardingView: View {
                                     step -= 1
                                 }
                             }
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.primary)
                         }
-
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule()
-                                    .fill(AppColors.calorie.opacity(0.12))
-                                Capsule()
-                                    .fill(LinearGradient(colors: [AppColors.calorie, AppColors.saffron], startPoint: .leading, endPoint: .trailing))
-                                    .frame(width: geo.size.width * CGFloat(step) / CGFloat(totalSteps - 1))
-                                    .animation(.snappy, value: step)
-                            }
-                        }
-                        .frame(height: 6)
-
-                        Image("LugmaBread")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 24, height: 24)
-                            .accessibilityHidden(true)
+                        OnboardingProgressBar(progress: Double(step) / Double(totalSteps - 1))
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
                 }
 
                 ZStack {
@@ -188,6 +167,12 @@ struct OnboardingView: View {
             .onChange(of: aiSubstep) { _, _ in
                 hasAcceptedTerms = false
             }
+            // Lugma build 6: premium dark saffron onboarding on every step.
+            .background(OnboardingBackdrop(showsVideo: step == 0 && !showsWelcomeBack))
+            .environment(\.colorScheme, .dark)
+            .preferredColorScheme(.dark)
+            .tint(LugmaUI.saffron)
+            .onChange(of: step) { _, _ in AppHaptics.impact(.light) }
     }
 
     // MARK: - Continue Button
@@ -197,14 +182,9 @@ struct OnboardingView: View {
             action()
             withAnimation(.snappy) { step += 1 }
         } label: {
-            Text(title)
-                .font(.system(.body, design: .rounded, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 54)
-                .background(LinearGradient(colors: AppColors.calorieGradient, startPoint: .leading, endPoint: .trailing),
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            OnboardingPrimaryLabel(title: title)
         }
+        .buttonStyle(LugmaPressStyle())
         .padding(.horizontal, 24)
         .padding(.bottom, 36)
     }
@@ -266,72 +246,12 @@ struct OnboardingView: View {
     }
 
     private var welcomeStep: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            VStack(alignment: .leading, spacing: 18) {
-                welcomeMark
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, 6)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "Lugma · لقمة")
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(AppColors.saffron)
-                    Text("Eat Smart,")
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                    Text("Live Better")
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .foregroundStyle(AppColors.calorie)
-                }
-                Text("Just snap, track, and thrive.\nYour nutrition, simplified.")
-                    .font(.system(.callout, design: .rounded))
-                    .foregroundStyle(.secondary)
-
-                // Quick feature tour — everything is free and already unlocked.
-                Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                    GridRow {
-                        welcomeFeatureRow(icon: "camera.fill", text: "Snap a photo — AI logs it")
-                        welcomeFeatureRow(icon: "sparkles", text: "Coach that knows your data")
-                    }
-                    GridRow {
-                        welcomeFeatureRow(icon: "dumbbell.fill", text: "870+ exercise library")
-                        welcomeFeatureRow(icon: "applewatch", text: "Widgets & Apple Watch")
-                    }
-                }
+        OnboardingWelcomeHero(
+            onStart: { withAnimation(.snappy) { step += 1 } },
+            onReturning: {
+                withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) { showsWelcomeBack = true }
             }
-            .padding(.horizontal, 24)
-            Spacer()
-
-            VStack(spacing: 6) {
-                Button {
-                    withAnimation(.snappy) { step += 1 }
-                } label: {
-                    Text("Get Started")
-                        .font(.system(.headline, design: .rounded, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(
-                            LinearGradient(colors: AppColors.calorieGradient, startPoint: .leading, endPoint: .trailing)
-                        )
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }
-
-                Button {
-                    withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) { showsWelcomeBack = true }
-                } label: {
-                    Text("Used Lugma before?")
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .foregroundStyle(AppColors.calorie)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 26)
-        }
+        )
     }
 
     // MARK: - 1: Gender
@@ -1681,43 +1601,11 @@ struct OnboardingView: View {
     }
 
     private func stepHeader(title: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Capsule()
-                .fill(AppColors.saffron)
-                .frame(width: 32, height: 4)
-                .padding(.bottom, 4)
-            Text(title).font(.system(size: 28, weight: .bold, design: .rounded))
-            if !subtitle.isEmpty {
-                Text(subtitle).font(.system(.callout, design: .rounded)).foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 24).padding(.top, 24)
+        OnboardingStepHeader(title: title, subtitle: subtitle, step: step, total: totalSteps - 2)
     }
 
     private func selectionCard(icon: String, title: String, subtitle: String? = nil, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 16) {
-                Image(systemName: icon).font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(isSelected ? Color.white : AppColors.calorie)
-                    .frame(width: 40, height: 40)
-                    .background(isSelected ? AppColors.calorie : AppColors.calorie.opacity(0.12), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(.primary)
-                    if let subtitle {
-                        Text(subtitle).font(.system(.caption, design: .rounded)).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle").font(.system(size: 22))
-                    .foregroundStyle(isSelected ? AppColors.saffron : Color.secondary.opacity(0.3))
-            }
-            .padding(14)
-            .background(isSelected ? AppColors.calorie.opacity(0.08) : AppColors.appCard,
-                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(isSelected ? AppColors.calorie : Color.clear, lineWidth: 2))
-        }.buttonStyle(.plain)
+        OnboardingChoiceCard(icon: icon, title: title, subtitle: subtitle, isSelected: isSelected, action: action)
     }
 
     private func healthFeatureRow(icon: String, label: String) -> some View {

@@ -204986,6 +204986,96 @@
           }
         }
       }
+    },
+    "STEP %lld OF %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطوة %1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Start my plan" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ خطتي"
+          }
+        }
+      }
+    },
+    "Every bite," : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل لقمة،"
+          }
+        }
+      }
+    },
+    "counted for you." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محسوبة إلك."
+          }
+        }
+      }
+    },
+    "Point your camera at any meal — Iraqi favourites included — and Lugma spots it, snaps it and fills in the calories." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجّه الكاميرا على أي وجبة — حتى الأكلات العراقية — ولقمة يكتشفها ويصوّرها ويحسب سعراتها."
+          }
+        }
+      }
+    },
+    "Auto-detect camera" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كاميرا تكتشف تلقائياً"
+          }
+        }
+      }
+    },
+    "Reads labels" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقرا الملصقات"
+          }
+        }
+      }
+    },
+    "Rings & trends" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حلقات واتجاهات"
+          }
+        }
+      }
+    },
+    "AI coach" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدرب ذكي"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

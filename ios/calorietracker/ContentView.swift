@@ -1455,8 +1455,8 @@ private var dailyStepsTaskKey: String {
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 60, height: 60)
-                .background(LinearGradient(colors: [AppColors.calorie, AppColors.lugmaTealLight], startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(LugmaUI.accentGradient, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: LugmaUI.saffron.opacity(0.5), radius: 12, y: 5)
                 .overlay(alignment: .topTrailing) {
                     Circle().fill(AppColors.saffron).frame(width: 12, height: 12).offset(x: 3, y: -3)
                 }

@@ -122,20 +122,29 @@ struct LugmaIconTile: View {
     }
 }
 
-/// The 3D samoon mark on a saffron disc.
+/// The 3D samoon mark on a saffron disc; it floats gently (off with Reduce Motion).
 struct LugmaMarkBadge: View {
     var size: CGFloat = 40
+    @State private var float = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Image("LugmaBread")
             .resizable()
             .scaledToFit()
-            .padding(size * 0.12)
+            .padding(size * 0.1)
+            .offset(y: float ? -size * 0.04 : size * 0.03)
+            .rotationEffect(.degrees(float ? -5 : 4))
+            .shadow(color: .black.opacity(0.3), radius: size * 0.06, y: size * 0.06)
             .frame(width: size, height: size)
             .background(LugmaUI.accentGradient, in: Circle())
             .overlay(Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1))
             .shadow(color: LugmaUI.saffron.opacity(0.45), radius: 8, y: 3)
             .accessibilityHidden(true)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) { float = true }
+            }
     }
 }
 

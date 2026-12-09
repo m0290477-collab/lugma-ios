@@ -149,7 +149,6 @@ private struct SummaryHeader: View {
 
 private struct SummaryRingsCard: View {
     let source: LugmaDataSource
-    @State private var tilt = LugmaTilt()
 
     private func progress(_ metric: LugmaMetric) -> Double {
         guard let goal = source.goal(for: metric), goal > 0 else { return 0 }
@@ -173,7 +172,7 @@ private struct SummaryRingsCard: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(SummaryHeroBackground())
-        .lugmaTilt(tilt)
+        .lugmaTilt()
     }
 }
 

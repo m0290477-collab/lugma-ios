@@ -784,7 +784,7 @@ struct FoodResultView: View {
 
                 }
                 .scrollContentBackground(.hidden)
-                .background(AppColors.appBackground)
+                .lugmaCanvas()
                 .background(KeyboardDismissTapInstaller())
                 .safeAreaInset(edge: .bottom) {
                     if isQuantityEditing {
