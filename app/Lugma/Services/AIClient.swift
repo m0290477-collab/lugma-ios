@@ -27,6 +27,7 @@ enum AIError: LocalizedError, Equatable {
     case notFood
     case unreadable
     case notFound
+    case stalled
 
     var errorDescription: String? {
         switch self {
@@ -36,6 +37,7 @@ enum AIError: LocalizedError, Equatable {
         case .notFood: tr("That doesn't look like food. Try another photo.")
         case .unreadable: tr("Couldn't read that clearly. Try again or type it.")
         case .notFound: tr("Product not found. Snap its nutrition label instead.")
+        case .stalled: tr("Lugma is busy right now. Try again in a moment.")
         }
     }
 }
@@ -55,12 +57,14 @@ enum AIClient {
         return try await generate(prompt: Prompts.text(text), images: [])
     }
 
-    /// One automatic retry when the proxy or Gemini is momentarily busy.
+    /// One automatic retry when the proxy or Gemini is momentarily busy or a request stalls.
     private static func generate(prompt: String, images: [String]) async throws -> FoodItem {
         do {
             return try await generateOnce(prompt: prompt, images: images)
         } catch AIError.busy {
             try await Task.sleep(nanoseconds: 1_500_000_000)
+            return try await generateOnce(prompt: prompt, images: images)
+        } catch AIError.stalled {
             return try await generateOnce(prompt: prompt, images: images)
         }
     }
@@ -68,7 +72,7 @@ enum AIClient {
     private static func generateOnce(prompt: String, images: [String]) async throws -> FoodItem {
         var request = URLRequest(url: baseURL.appendingPathComponent("generate"))
         request.httpMethod = "POST"
-        request.timeoutInterval = 45
+        request.timeoutInterval = 30
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(AppModel.installID, forHTTPHeaderField: "X-Lugma-User-Id")
         let body: [String: Any] = [
@@ -82,6 +86,8 @@ enum AIClient {
         let result: (Data, URLResponse)
         do {
             result = try await URLSession.shared.data(for: request)
+        } catch let error as URLError where error.code == .timedOut {
+            throw AIError.stalled
         } catch {
             throw AIError.offline
         }

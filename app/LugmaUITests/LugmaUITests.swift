@@ -199,7 +199,7 @@ final class LugmaUITests: XCTestCase {
         launch("en", mock: false)
         tap("tab.scan")
         tap("scan.sampleFood")
-        let kcal = number("review.kcal", timeout: 60)
+        let kcal = number("review.kcal", timeout: 100)
         XCTAssertGreaterThan(kcal, 250, "plate should be a real meal")
         XCTAssertLessThan(kcal, 2000)
         shot("review-real-meal-en")
@@ -213,7 +213,7 @@ final class LugmaUITests: XCTestCase {
         launch("en", mock: false)
         tap("tab.scan")
         tap("scan.sampleLabel")
-        XCTAssertEqual(number("review.kcal", timeout: 75), 110, "one label serving")
+        XCTAssertEqual(number("review.kcal", timeout: 100), 110, "one label serving")
         XCTAssertTrue(text("review.source").contains("label"))
         shot("review-real-label-en")
         tap("portion.chip.2") // whole bottle
