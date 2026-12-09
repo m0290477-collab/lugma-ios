@@ -494,6 +494,19 @@ struct FoodResultView: View {
                         }
                     }
 
+                    // Lugma build 5: animated result hero (calories count up, macro rings).
+                    Section {
+                        LugmaResultHero(
+                            name: name,
+                            calories: energyUnit.displayAmount(kcal: Double(scaledCalories)),
+                            energySymbol: energyUnit.symbol,
+                            protein: scaledProtein, carbs: scaledCarbs, fat: scaledFat,
+                            profile: profile
+                        )
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    }
+
                     if usesSavedBarcodeLabel {
                         SavedBarcodeLabelNoticeSection()
                     }

@@ -65,12 +65,16 @@ final class LugmaTilt {
         guard users == 1, manager.isDeviceMotionAvailable else { return }
         manager.deviceMotionUpdateInterval = 1.0 / 30.0
         manager.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
-            guard let self, let data else { return }
+            guard let data else { return }
             let roll = max(-0.5, min(0.5, data.attitude.roll))
             let pitch = max(-0.5, min(0.5, data.attitude.pitch - 0.6))
-            self.x = self.x * 0.8 + roll * 0.2
-            self.y = self.y * 0.8 + pitch * 0.2
+            MainActor.assumeIsolated { self?.apply(roll: roll, pitch: pitch) }
         }
+    }
+
+    private func apply(roll: Double, pitch: Double) {
+        x = x * 0.8 + roll * 0.2
+        y = y * 0.8 + pitch * 0.2
     }
 
     func stop() {

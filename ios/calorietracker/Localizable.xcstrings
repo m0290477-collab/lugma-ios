@@ -204275,8 +204275,7 @@
             "value" : "ملخص"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Meals" : {
       "localizations" : {
@@ -204286,8 +204285,7 @@
             "value" : "الوجبات"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Scan" : {
       "localizations" : {
@@ -204297,8 +204295,7 @@
             "value" : "مسح"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Trends" : {
       "localizations" : {
@@ -204308,8 +204305,7 @@
             "value" : "الاتجاهات"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Profile" : {
       "localizations" : {
@@ -204319,8 +204315,7 @@
             "value" : "الملف الشخصي"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Pinned" : {
       "localizations" : {
@@ -204330,8 +204325,7 @@
             "value" : "المثبّتة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Highlights" : {
       "localizations" : {
@@ -204341,8 +204335,7 @@
             "value" : "أبرز النقاط"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Coach & Workouts" : {
       "localizations" : {
@@ -204352,8 +204345,7 @@
             "value" : "المدرب والتمارين"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Calories this week" : {
       "localizations" : {
@@ -204363,8 +204355,7 @@
             "value" : "السعرات هذا الأسبوع"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Avg %@" : {
       "localizations" : {
@@ -204374,8 +204365,7 @@
             "value" : "المتوسط %@"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "No data" : {
       "localizations" : {
@@ -204385,8 +204375,7 @@
             "value" : "لا بيانات"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Your day starts with one bite" : {
       "localizations" : {
@@ -204396,8 +204385,7 @@
             "value" : "يومك يبدأ بلقمة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Scan your first meal and Lugma fills in calories and macros for you." : {
       "localizations" : {
@@ -204407,8 +204395,7 @@
             "value" : "صوّر أول وجبة ولقمة يحسب السعرات والمغذيات عنك."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Scan a meal" : {
       "localizations" : {
@@ -204418,8 +204405,7 @@
             "value" : "صوّر وجبة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Highlights are on the way" : {
       "localizations" : {
@@ -204429,8 +204415,7 @@
             "value" : "أبرز النقاط في الطريق"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Log meals for a few days and Lugma will spot your trends here." : {
       "localizations" : {
@@ -204440,8 +204425,7 @@
             "value" : "سجّل وجباتك لبضعة أيام وراح يكتشف لقمة اتجاهاتك هنا."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Keep logging and Lugma will spot your trends here." : {
       "localizations" : {
@@ -204451,8 +204435,7 @@
             "value" : "استمر بالتسجيل وراح يكتشف لقمة اتجاهاتك هنا."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Ask Lugma anything" : {
       "localizations" : {
@@ -204462,8 +204445,7 @@
             "value" : "اسأل لقمة أي شي"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Log training" : {
       "localizations" : {
@@ -204473,8 +204455,7 @@
             "value" : "سجّل تمرينك"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "More metrics" : {
       "localizations" : {
@@ -204484,8 +204465,7 @@
             "value" : "مقاييس أخرى"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Edit Pinned" : {
       "localizations" : {
@@ -204495,8 +204475,7 @@
             "value" : "تعديل المثبّتة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Remove a cup" : {
       "localizations" : {
@@ -204506,8 +204485,7 @@
             "value" : "احذف كوب"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Add a cup" : {
       "localizations" : {
@@ -204517,8 +204495,7 @@
             "value" : "أضف كوب"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "cups" : {
       "localizations" : {
@@ -204528,41 +204505,7 @@
             "value" : "أكواب"
           }
         }
-      },
-      "extractionState" : "manual"
-    },
-    "AVERAGE" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المتوسط"
-          }
-        }
-      },
-      "extractionState" : "manual"
-    },
-    "LATEST" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأحدث"
-          }
-        }
-      },
-      "extractionState" : "manual"
-    },
-    "TOTAL" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المجموع"
-          }
-        }
-      },
-      "extractionState" : "manual"
+      }
     },
     "D" : {
       "localizations" : {
@@ -204572,8 +204515,7 @@
             "value" : "ي"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "W" : {
       "localizations" : {
@@ -204583,8 +204525,7 @@
             "value" : "أ"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "M" : {
       "localizations" : {
@@ -204594,8 +204535,7 @@
             "value" : "ش"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Y" : {
       "localizations" : {
@@ -204605,8 +204545,7 @@
             "value" : "س"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Add Meal" : {
       "localizations" : {
@@ -204616,8 +204555,7 @@
             "value" : "أضف وجبة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "LAST 7 DAYS" : {
       "localizations" : {
@@ -204627,8 +204565,7 @@
             "value" : "آخر ٧ أيام"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Body & Activity" : {
       "localizations" : {
@@ -204638,8 +204575,7 @@
             "value" : "الجسم والنشاط"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Starting camera…" : {
       "localizations" : {
@@ -204649,8 +204585,7 @@
             "value" : "جاري تشغيل الكاميرا…"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Camera access is off" : {
       "localizations" : {
@@ -204660,8 +204595,7 @@
             "value" : "الوصول للكاميرا مقفول"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Camera unavailable" : {
       "localizations" : {
@@ -204671,8 +204605,7 @@
             "value" : "الكاميرا غير متاحة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Point at your meal" : {
       "localizations" : {
@@ -204682,8 +204615,7 @@
             "value" : "وجّه الكاميرا على وجبتك"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Food detected · hold steady" : {
       "localizations" : {
@@ -204693,8 +204625,7 @@
             "value" : "تم رصد أكل · ثبّت الجهاز"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Food detected · %@" : {
       "localizations" : {
@@ -204704,8 +204635,7 @@
             "value" : "تم رصد أكل · %@"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Analyzing with Lugma AI…" : {
       "localizations" : {
@@ -204715,8 +204645,7 @@
             "value" : "يحلل لقمة الذكي…"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Allow camera access in Settings to scan meals. You can still log with photos, text or a voice note below." : {
       "localizations" : {
@@ -204726,8 +204655,7 @@
             "value" : "اسمح بالوصول للكاميرا من الإعدادات حتى تصوّر الوجبات. تكدر تسجّل بالصور أو النص أو ملاحظة صوتية من الأسفل."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Flash" : {
       "localizations" : {
@@ -204737,8 +204665,7 @@
             "value" : "الفلاش"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Voice note" : {
       "localizations" : {
@@ -204748,8 +204675,7 @@
             "value" : "ملاحظة صوتية"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Auto" : {
       "localizations" : {
@@ -204759,8 +204685,7 @@
             "value" : "تلقائي"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Auto capture" : {
       "localizations" : {
@@ -204770,8 +204695,7 @@
             "value" : "التصوير التلقائي"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Point at your meal and hold still" : {
       "localizations" : {
@@ -204781,8 +204705,7 @@
             "value" : "وجّه على وجبتك وثبّت"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Lugma spots the food and snaps it for you. Tap the shutter any time to take it yourself." : {
       "localizations" : {
@@ -204792,8 +204715,7 @@
             "value" : "لقمة يكتشف الأكل ويصوّره عنك. اضغط زر التصوير بأي وقت حتى تصوّر بنفسك."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Snap your meal" : {
       "localizations" : {
@@ -204803,8 +204725,7 @@
             "value" : "صوّر وجبتك"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Point the camera at your plate. Lugma spots the food and takes the photo for you." : {
       "localizations" : {
@@ -204814,8 +204735,7 @@
             "value" : "وجّه الكاميرا على صحنك. لقمة يكتشف الأكل ويلتقط الصورة عنك."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "See the calories" : {
       "localizations" : {
@@ -204825,8 +204745,7 @@
             "value" : "شوف السعرات"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Calories, protein, carbs and fat in seconds, including Iraqi and Arab dishes." : {
       "localizations" : {
@@ -204836,8 +204755,7 @@
             "value" : "السعرات والبروتين والكربوهيدرات والدهون بثواني، حتى للأكلات العراقية والعربية."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Track your progress" : {
       "localizations" : {
@@ -204847,8 +204765,7 @@
             "value" : "تابع تقدّمك"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Rings, trends and highlights show how your week is going." : {
       "localizations" : {
@@ -204858,8 +204775,7 @@
             "value" : "الحلقات والاتجاهات وأبرز النقاط تبيّنلك شلون ماشي أسبوعك."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Get started" : {
       "localizations" : {
@@ -204869,8 +204785,7 @@
             "value" : "يلا نبدأ"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Your Profile" : {
       "localizations" : {
@@ -204880,8 +204795,7 @@
             "value" : "ملفك الشخصي"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "No meals yet" : {
       "localizations" : {
@@ -204891,8 +204805,7 @@
             "value" : "ماكو وجبات بعد"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Tap Scan to snap your meal, or use + for text, voice notes and more." : {
       "localizations" : {
@@ -204902,8 +204815,7 @@
             "value" : "اضغط مسح حتى تصوّر وجبتك، أو استخدم + للنص والملاحظات الصوتية وغيرها."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Lugma Saffron" : {
       "localizations" : {
@@ -204913,8 +204825,7 @@
             "value" : "زعفران لقمة"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "You ate %@ more protein this week than last week." : {
       "localizations" : {
@@ -204924,8 +204835,7 @@
             "value" : "أكلت بروتين أكثر بنسبة %@ هذا الأسبوع من الأسبوع الماضي."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "You ate %@ less protein this week than last week." : {
       "localizations" : {
@@ -204935,8 +204845,7 @@
             "value" : "أكلت بروتين أقل بنسبة %@ هذا الأسبوع من الأسبوع الماضي."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Your calories were at or under goal on %@ of %@ logged days this week." : {
       "localizations" : {
@@ -204946,8 +204855,7 @@
             "value" : "سعراتك كانت ضمن الهدف أو أقل في %1$@ من %2$@ أيام مسجّلة هذا الأسبوع."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "You're drinking %@ cups of water a day on average this week." : {
       "localizations" : {
@@ -204957,8 +204865,7 @@
             "value" : "تشرب بالمتوسط %@ أكواب ماي يومياً هذا الأسبوع."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "You're down %@ in the last 30 days." : {
       "localizations" : {
@@ -204968,8 +204875,7 @@
             "value" : "نزلت %@ خلال آخر ٣٠ يوم."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "You're up %@ in the last 30 days." : {
       "localizations" : {
@@ -204979,8 +204885,7 @@
             "value" : "زدت %@ خلال آخر ٣٠ يوم."
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "You've logged your meals %@ days in a row. Keep it going!" : {
       "localizations" : {
@@ -204990,8 +204895,7 @@
             "value" : "سجّلت وجباتك %@ أيام ورا بعض. استمر!"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     }
   },
   "version" : "1.1"

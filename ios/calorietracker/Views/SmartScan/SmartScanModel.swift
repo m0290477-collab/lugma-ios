@@ -17,6 +17,8 @@ final class SmartScanHandoff {
         requestID = UUID()
     }
 
+    var hasPending: Bool { pendingImage != nil }
+
     func take() -> UIImage? {
         defer { pendingImage = nil }
         return pendingImage
@@ -86,13 +88,21 @@ final class SmartScanModel {
         guard motion.isDeviceMotionAvailable else { return }
         motion.deviceMotionUpdateInterval = 1.0 / 15.0
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
-            guard let self, let data else { return }
+            guard let data else { return }
             let r = data.rotationRate
             let a = data.userAcceleration
             let rotation = sqrt(r.x * r.x + r.y * r.y + r.z * r.z)
             let accel = sqrt(a.x * a.x + a.y * a.y + a.z * a.z)
-            self.steady = rotation < 0.35 && accel < 0.08
-            if !self.steady { self.foodSince = nil; if self.phase == .locking { self.phase = .detected } }
+            let isSteady = rotation < 0.35 && accel < 0.08
+            MainActor.assumeIsolated { self?.applySteadiness(isSteady) }
+        }
+    }
+
+    private func applySteadiness(_ isSteady: Bool) {
+        steady = isSteady
+        if !isSteady {
+            foodSince = nil
+            if phase == .locking { phase = .detected }
         }
     }
 

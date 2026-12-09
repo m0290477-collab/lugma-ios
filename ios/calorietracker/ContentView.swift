@@ -1569,7 +1569,8 @@ private var dailyStepsTaskKey: String {
 
     /// A photo from the Smart Scan camera goes straight into the AI analysis.
     private func consumeSmartScanHandoff() {
-        guard canBeginFoodLogging(), let image = SmartScanHandoff.shared.take() else { return }
+        guard SmartScanHandoff.shared.hasPending, canBeginFoodLogging(),
+              let image = SmartScanHandoff.shared.take() else { return }
         selectedDate = .now
         labelScanBarcode.clear()
         captureImages = []

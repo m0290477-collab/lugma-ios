@@ -1,4 +1,5 @@
 import AVFoundation
+import ImageIO
 import UIKit
 import Vision
 
@@ -162,7 +163,9 @@ nonisolated final class SmartScanEngine: NSObject, @unchecked Sendable, AVCaptur
             }
         }
         var box: CGRect?
-        if let salient = saliency.results?.first?.salientObjects?.max(by: { $0.boundingBox.area < $1.boundingBox.area }) {
+        if let salient = saliency.results?.first?.salientObjects?.max(by: {
+            $0.boundingBox.width * $0.boundingBox.height < $1.boundingBox.width * $1.boundingBox.height
+        }) {
             let b = salient.boundingBox
             box = CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height)
         }
@@ -170,23 +173,17 @@ nonisolated final class SmartScanEngine: NSObject, @unchecked Sendable, AVCaptur
     }
 }
 
-nonisolated private extension CGRect {
-    var area: CGFloat { width * height }
-}
-
-/// Resizes a photo so its long side is at most `maxSide` before upload.
+/// Decodes a captured photo with its long side at most `maxSide` (ImageIO, off the main thread).
 nonisolated enum SmartScanImage {
-    static func downscaled(_ image: UIImage, maxSide: CGFloat = 1600) -> UIImage {
-        let size = image.size
-        let longest = max(size.width, size.height)
-        guard longest > maxSide, longest > 0 else { return image }
-        let scale = maxSide / longest
-        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
-        let format = UIGraphicsImageRendererFormat.default()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: target, format: format).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: target))
-        }
+    static func downscaled(data: Data, maxSide: Int = 1600) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxSide
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
     }
 }
 
@@ -201,11 +198,11 @@ nonisolated final class SmartScanPhotoDelegate: NSObject, AVCapturePhotoCaptureD
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         guard !delivered else { return }
         delivered = true
-        guard error == nil, let data = photo.fileDataRepresentation(), let image = UIImage(data: data) else {
+        guard error == nil, let data = photo.fileDataRepresentation() else {
             completion(nil)
             return
         }
-        completion(SmartScanImage.downscaled(image))
+        completion(SmartScanImage.downscaled(data: data) ?? UIImage(data: data))
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {

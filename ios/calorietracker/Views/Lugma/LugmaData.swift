@@ -161,7 +161,7 @@ struct LugmaDataSource {
     // MARK: Series for the detail chart
 
     func series(_ metric: LugmaMetric, range: LugmaRange, now: Date = .now) -> LugmaSeries {
-        let average = String(localized: "AVERAGE")
+        let average = String(localized: "Average").uppercased()
         switch range {
         case .day:
             let start = calendar.startOfDay(for: now)
@@ -174,7 +174,7 @@ struct LugmaDataSource {
             let summary: Double? = metric == .weight ? points.last?.value : points.reduce(0) { $0 + $1.value }
             return LugmaSeries(points: points,
                                summary: summary,
-                               summaryLabel: metric == .weight ? String(localized: "LATEST") : String(localized: "TOTAL"),
+                               summaryLabel: metric == .weight ? String(localized: "Latest").uppercased() : String(localized: "Total").uppercased(),
                                rangeText: now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()),
                                bucket: .hour)
         case .week, .month:
