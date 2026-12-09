@@ -81,6 +81,7 @@ jobs:
           PY
       - name: Xcode + tools
         run: |
+          ls -d /Applications/Xcode*.app || true
           X=$(ls -d /Applications/Xcode_2*.app | grep -vi beta | sort -V | tail -1)
           sudo xcode-select -s "$X"; xcodebuild -version
           python3 -m pip install --quiet --break-system-packages codemagic-cli-tools || python3 -m pip install --quiet codemagic-cli-tools
