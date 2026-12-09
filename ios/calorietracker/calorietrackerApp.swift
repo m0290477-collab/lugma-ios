@@ -144,6 +144,7 @@ struct calorietrackerApp: App {
         WindowGroup {
             Group {
                 if hasCompletedOnboarding {
+                    #if compiler(>=6.4.1)
                     if #available(iOS 27.1, *), UIDevice.current.userInterfaceIdiom == .phone {
                         HorizontalTabHost(content: mainContent)
                             // The hosted TabView handles its own home-indicator inset.
@@ -151,6 +152,11 @@ struct calorietrackerApp: App {
                     } else {
                         mainContent
                     }
+                    #else
+                    // Built with the Xcode 26 toolchain: the iOS 27.1 tab host is unavailable
+                    // (and its empty subclass crashes Swift 6.3's optimizer).
+                    mainContent
+                    #endif
                 } else {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                         .environment(notificationManager)
@@ -726,6 +732,7 @@ struct calorietrackerApp: App {
     }
 }
 
+#if compiler(>=6.4.1)
 @available(iOS 27.1, *)
 private struct HorizontalTabHost<Content: View>: UIViewControllerRepresentable {
     let content: Content
@@ -744,3 +751,4 @@ private struct HorizontalTabHost<Content: View>: UIViewControllerRepresentable {
         controller.rootView = content
     }
 }
+#endif
