@@ -183,7 +183,11 @@ struct ContentView: View {
     @State private var appUpdateState: AppUpdateState = SimulatorTestEnvironment.showsAvailableAppUpdate
         ? .available(current: AppUpdateChecker.currentVersion, latest: "99.0", url: fudAIAppStoreURL)
         : .idle
-    @State private var selectedTab: AppTab = .home
+    @State private var selectedTab: AppTab = .summary
+    @State private var presentedHub: LugmaHub?
+    @State private var showSmartScan = false
+    @AppStorage(LugmaTour.seenKey) private var tourSeen = false
+    @State private var showTour = false
     @State private var progressOverviewMode: ProgressOverviewMode = .myProgress
     @State private var quickActionRequest: QuickActionRequest?
     @State private var foodLogMethodRequest: FoodLogMethodRequest?
@@ -197,7 +201,21 @@ struct ContentView: View {
 
     private var appTabs: some View {
         standardTabView
-            .tint(AppThemeColor.color(for: appThemeColorRaw).color)
+            .tint(LugmaUI.saffron)
+            .modifier(LugmaHubPresenter(presentedHub: $presentedHub))
+            .fullScreenCover(isPresented: $showSmartScan) {
+                SmartScanView(
+                    onCaptured: { image in finishSmartScan(image) },
+                    onMethod: { method in smartScanFallback(method) },
+                    onClose: { showSmartScan = false }
+                )
+            }
+            .fullScreenCover(isPresented: $showTour) {
+                LugmaTourView { tourSeen = true; showTour = false }
+            }
+            .onAppear {
+                if !tourSeen { showTour = true }
+            }
             .background(VoiceAssistantWindowInstaller(controller: voiceAssistant))
             .task {
                 attachVoiceAssistant()
@@ -258,9 +276,49 @@ struct ContentView: View {
             .onChange(of: hiddenTabsRaw, initial: true) { _, _ in
                 // A tab hidden while it is selected falls back to Home.
                 if let tab = selectedTab.hideableTab, hiddenTabs.contains(tab) {
-                    selectedTab = .home
+                    selectedTab = .summary
+                }
+                if presentedHub == .coach && hiddenTabs.contains(.coach) { presentedHub = nil }
+                if presentedHub == .workouts && hiddenTabs.contains(.workouts) { presentedHub = nil }
+            }
+    }
+
+    /// Centre Scan tab: open the Smart Scan camera instead of switching tabs.
+    private var tabSelection: Binding<AppTab> {
+        Binding(
+            get: { selectedTab },
+            set: { tab in
+                if tab == .scan {
+                    openSmartScan()
+                } else {
+                    selectedTab = tab
                 }
             }
+        )
+    }
+
+    private func openSmartScan() {
+        AppHaptics.impact(.medium)
+        presentedHub = nil
+        showSmartScan = true
+    }
+
+    /// A Smart Scan photo goes to the Meals diary, which runs the AI analysis and review.
+    private func finishSmartScan(_ image: UIImage) {
+        selectedTab = .meals
+        showSmartScan = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            SmartScanHandoff.shared.send(image)
+        }
+    }
+
+    /// Photos / text / voice note / barcode from the scan screen use the existing Meals flows.
+    private func smartScanFallback(_ method: FoodLogMethod) {
+        selectedTab = .meals
+        showSmartScan = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            foodLogMethodRequest = FoodLogMethodRequest(method: method)
+        }
     }
 
     /// Hands the app's stores to the voice assistant.
@@ -294,27 +352,42 @@ struct ContentView: View {
         case .workouts: workoutTabModeRaw = WorkoutTabMode.log.rawValue
         default: break
         }
-        selectedTab = switch screen {
-        case .home: .home
-        case .progress, .weeklyChallenge: .progress
-        case .coach: .coach
-        case .workouts, .exerciseLibrary: .workouts
-        case .settings, .about, .support: .settings
+        switch screen {
+        case .home: presentedHub = nil; selectedTab = .meals
+        case .progress, .weeklyChallenge: presentedHub = nil; selectedTab = .trends
+        case .coach: presentedHub = .coach
+        case .workouts, .exerciseLibrary: presentedHub = .workouts
+        case .settings, .about, .support: presentedHub = nil; selectedTab = .profile
         }
     }
 
     private var visibleAssistantScreen: VoiceAssistantScreen {
+        if presentedHub == .coach { return .coach }
+        if presentedHub == .workouts {
+            return WorkoutTabMode.mode(for: workoutTabModeRaw) == .library ? .exerciseLibrary : .workouts
+        }
         switch selectedTab {
-        case .home: .home
-        case .progress: progressOverviewMode == .weeklyChallenge ? .weeklyChallenge : .progress
-        case .coach: .coach
-        case .settings: .settings
-        case .workouts: WorkoutTabMode.mode(for: workoutTabModeRaw) == .library ? .exerciseLibrary : .workouts
+        case .summary, .meals, .scan: return .home
+        case .trends: return progressOverviewMode == .weeklyChallenge ? .weeklyChallenge : .progress
+        case .profile: return .settings
         }
     }
 
     private var standardTabView: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: tabSelection) {
+            SummaryView(
+                onOpenProfile: { selectedTab = .profile },
+                onScan: { openSmartScan() },
+                onOpenHub: { hub in presentedHub = hub },
+                showsCoach: !hiddenTabs.contains(.coach),
+                showsWorkouts: !hiddenTabs.contains(.workouts)
+            )
+                .tag(AppTab.summary)
+                .tabItem {
+                    Image(systemName: "square.grid.2x2.fill")
+                    Text("Summary")
+                }
+
             HomeView(
                 quickActionRequest: quickActionRequest,
                 onQuickActionHandled: { requestID in
@@ -325,27 +398,25 @@ struct ContentView: View {
                     if foodLogMethodRequest?.id == requestID { foodLogMethodRequest = nil }
                 }
             )
-                .tag(AppTab.home)
+                .tag(AppTab.meals)
                 .tabItem {
-                    Image(systemName: "fork.knife.circle.fill")
-                    Text("Home")
+                    Image(systemName: "fork.knife")
+                    Text("Meals")
+                }
+
+            Color.clear
+                .tag(AppTab.scan)
+                .tabItem {
+                    Image(uiImage: LugmaScanTabIcon.image)
+                    Text("Scan")
                 }
 
             if !hiddenTabs.contains(.progress) {
-                ProgressTabView(progressOverviewMode: $progressOverviewMode)
-                    .tag(AppTab.progress)
+                ProgressTabView(progressOverviewMode: $progressOverviewMode, onScan: { openSmartScan() })
+                    .tag(AppTab.trends)
                     .tabItem {
-                        Image(systemName: "chart.line.uptrend.xyaxis")
-                        Text("Progress")
-                    }
-            }
-
-            if !hiddenTabs.contains(.coach) {
-                ChatView()
-                    .tag(AppTab.coach)
-                    .tabItem {
-                        Image(systemName: "sparkles")
-                        Text("Coach")
+                        Image(systemName: "chart.bar.xaxis")
+                        Text("Trends")
                     }
             }
 
@@ -356,33 +427,24 @@ struct ContentView: View {
                     await refreshAppUpdateState(force: true)
                 }
             )
-                .tag(AppTab.settings)
+                .tag(AppTab.profile)
                 .tabItem {
-                    Image(systemName: "slider.horizontal.3")
-                    Text("Settings")
+                    Image(systemName: "person.crop.circle")
+                    Text("Profile")
                 }
                 .badge(unreadStoreUpdate == nil ? nil : Text(verbatim: "•"))
-
-            if !hiddenTabs.contains(.workouts) {
-                WorkoutsView()
-                    .tag(AppTab.workouts)
-                    .tabItem {
-                        Image(systemName: workoutsTabIcon)
-                        Text("Workouts")
-                    }
-            }
         }
     }
 
     private enum AppTab: String, Hashable {
-        case home
-        case progress
-        case coach
-        case settings
-        case workouts
+        case summary
+        case meals
+        case scan
+        case trends
+        case profile
 
-        /// Nil for Home and Settings, which can't be hidden.
-        var hideableTab: HideableTab? { HideableTab(rawValue: rawValue) }
+        /// Only Trends can be hidden (Settings → tab bar); Coach and Workouts open from Summary.
+        var hideableTab: HideableTab? { self == .trends ? .progress : nil }
     }
 
     private func consumePendingLaunchRoutes() {
@@ -392,13 +454,15 @@ struct ContentView: View {
         }
         if let action = QuickActionCoordinator.consumePending() {
             NotificationCenter.default.post(name: .deferShortcutIntro, object: nil)
-            selectedTab = .home
+            presentedHub = nil
+            selectedTab = .meals
             quickActionRequest = QuickActionRequest(action: action)
             return
         }
         if let method = FoodLogMethodCoordinator.consumePending() {
             NotificationCenter.default.post(name: .deferShortcutIntro, object: nil)
-            selectedTab = .home
+            presentedHub = nil
+            selectedTab = .meals
             foodLogMethodRequest = FoodLogMethodRequest(method: method)
         }
     }
@@ -1496,7 +1560,24 @@ private var dailyStepsTaskKey: String {
             }
             .onAppear {
                 handleAssistantRequests()
+                consumeSmartScanHandoff()
             }
+            .onChange(of: SmartScanHandoff.shared.requestID) { _, _ in
+                consumeSmartScanHandoff()
+            }
+    }
+
+    /// A photo from the Smart Scan camera goes straight into the AI analysis.
+    private func consumeSmartScanHandoff() {
+        guard canBeginFoodLogging(), let image = SmartScanHandoff.shared.take() else { return }
+        selectedDate = .now
+        labelScanBarcode.clear()
+        captureImages = []
+        currentEmoji = nil
+        currentFoodSource = .snapFood
+        currentImage = image
+        currentImages = [image]
+        startAnalysis(images: [image], mode: .snapFood)
     }
 
     /// The voice assistant shows a diary day or opens a logged food for editing.
@@ -1675,7 +1756,11 @@ private var dailyStepsTaskKey: String {
                             entriesForDate: { foodStore.entries(for: $0) },
                             weightMetric: weightUnitRaw == "kg",
                             onLog: { entry in
-                                if !foodStore.addEntry(entry) { showFoodLoggingBlocked = true }
+                                if foodStore.addEntry(entry) {
+                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                } else {
+                                    showFoodLoggingBlocked = true
+                                }
                             }
                         )
                     }
@@ -1807,6 +1892,9 @@ private var dailyStepsTaskKey: String {
             List {
                 // Week energy strip
                 Section {
+                    MealsHeader(isToday: isToday, dateTitle: navigationTitle)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     Button {
                         showDiaryCalendar = true
                     } label: {
@@ -1836,77 +1924,24 @@ private var dailyStepsTaskKey: String {
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                 }
 
-                // One hit area covers the gauge, steps, nutrients, and the spaces between them.
+                // Lugma build 5: compact day totals card (the rings live on Summary).
                 Section {
-                    VStack(spacing: 12) {
-                        CalorieGauge(
-                            eaten: selectedCalories,
-                            goal: calorieGoal,
-                            burnLine: homeBurnLine,
-                            launchFillEpoch: launchFillEpoch
-                        )
-                            .frame(maxWidth: .infinity)
-                            .contentShape(Rectangle())
-                            .task(id: homeBurnRefreshToken) {
-                                await refreshHomeBurnLine()
-                            }
-
-                        if let dailySteps {
-                            DailyStepsRow(steps: dailySteps)
-                                .accessibilityIdentifier("home.steps")
-                        }
-
-                        LazyVGrid(columns: homeMacroColumns, spacing: 8) {
-                            ForEach(displayedHomeNutrients) { nutrient in
-                                MacroVerticalBar(
-                                    label: nutrient.displayName,
-                                    current: nutrient.value(from: foodStore, on: selectedDate),
-                                    goal: nutrient.goal(for: userProfile, optionalGoals: optionalNutrientGoals),
-                                    unit: nutrient.unit,
-                                    gradient: nutrient.gradientColors,
-                                    launchFillEpoch: launchFillEpoch
-                                )
-                            }
-                            if waterTrackingEnabled {
-                                MacroVerticalBar(
-                                    label: "Water",
-                                    current: waterUnit.displayAmount(
-                                        forMilliliters: waterStore.total(on: selectedDate)
-                                    ),
-                                    goal: waterUnit.displayAmount(forMilliliters: waterDailyGoal),
-                                    unit: waterPillarUnit,
-                                    gradient: AppColors.calorieGradient,
-                                    launchFillEpoch: launchFillEpoch
-                                )
-                            }
-                        }
-                        .contentShape(Rectangle())
-
-                        Group {
-                            HStack {
-                                Spacer()
-                                Text("View More")
-                                    .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                Image(systemName: "chevron.right")
-                                    .font(.caption2)
-                                Spacer()
-                            }
-                            .foregroundStyle(AppColors.calorie)
-                        }
-                        .contentShape(Rectangle())
-                        .overlay { DiaryNutritionTapTarget { showNutritionDetail = true } }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityAction { showNutritionDetail = true }
-                        .accessibilityIdentifier("home.viewMore")
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity)
-                    .background(LugmaHomeCardBackground())
+                    MealsDayTotalsCard(
+                        eaten: selectedCalories,
+                        goal: calorieGoal,
+                        protein: foodStore.protein(for: selectedDate),
+                        carbs: foodStore.carbs(for: selectedDate),
+                        fat: foodStore.fat(for: selectedDate),
+                        onViewMore: { showNutritionDetail = true }
+                    )
                     .contentShape(Rectangle())
                     .simultaneousGesture(daySwipeGesture)
+                    .task(id: homeBurnRefreshToken) {
+                        await refreshHomeBurnLine()
+                    }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                 }
 
                 // Unified diary: water and fasting are grouped by their log/end time,
@@ -1923,10 +1958,12 @@ private var dailyStepsTaskKey: String {
                     order: foodLogSortOrder
                 )
                 if mealGroups.isEmpty {
-                    Section(isToday ? "Today's Diary" : "Diary") {
-                        Text("No diary entries")
-                            .foregroundStyle(.secondary)
-                            .listRowBackground(AppColors.appCard)
+                    Section {
+                        LugmaEmptyState(
+                            title: String(localized: "No meals yet"),
+                            message: String(localized: "Tap Scan to snap your meal, or use + for text, voice notes and more.")
+                        )
+                        .listRowBackground(AppColors.appCard)
                     }
                 } else {
                     ForEach(mealGroups) { group in
@@ -1941,7 +1978,7 @@ private var dailyStepsTaskKey: String {
                                                     .font(.title2)
                                                     .foregroundStyle(selectedFoodIDs.contains(entry.id) ? AppColors.calorie : .secondary)
                                             }
-                                            FoodRow(entry: entry)
+                                            FoodRow(entry: entry, showsChevron: !isFoodSelectionMode)
                                         }
                                         .contentShape(Rectangle())
                                         .onTapGesture {
@@ -2026,8 +2063,14 @@ private var dailyStepsTaskKey: String {
                         } header: {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(alignment: .center) {
-                                    Label(group.meal.displayName, systemImage: group.meal.icon)
-                                        .accessibilityIdentifier("home.meal.title")
+                                    HStack(spacing: 8) {
+                                        LugmaIconTile(systemName: group.meal.icon, color: LugmaUI.saffron, size: 24)
+                                        Text(group.meal.displayName)
+                                            .font(.system(.headline, design: .rounded, weight: .heavy))
+                                            .foregroundStyle(.primary)
+                                    }
+                                    .textCase(nil)
+                                    .accessibilityIdentifier("home.meal.title")
                                     if group.id == mealGroups.first?.id {
                                         Menu {
                                             Picker("Food Log Order", selection: $foodLogSortOrderRaw) {
@@ -3962,6 +4005,7 @@ final class BarcodeScannerViewController: UIViewController, AVCaptureMetadataOut
 // MARK: - Food Row
 struct FoodRow: View {
     let entry: FoodEntry
+    var showsChevron = false
     @Environment(FoodStore.self) private var foodStore
     @AppStorage(EnergyUnit.storageKey) private var energyUnit = EnergyUnit.defaultUnit
     @State private var imagePreview: FullScreenImagePreview?
@@ -4011,13 +4055,13 @@ struct FoodRow: View {
                 Text(emoji)
                     .font(.system(size: 28))
                     .frame(width: 56, height: 56)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(LugmaUI.saffron.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             } else {
                 Image(systemName: "fork.knife")
                     .font(.title3)
                     .foregroundStyle(AppColors.calorie)
                     .frame(width: 56, height: 56)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(LugmaUI.saffron.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
             // Info
@@ -4041,7 +4085,7 @@ struct FoodRow: View {
 
                 HStack(spacing: 6) {
                     Text(energyUnit.format(kcal: entry.calories))
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .font(.system(.subheadline, design: .rounded, weight: .heavy))
                         .foregroundStyle(AppColors.calorie)
 
                     if let serving = servingText {
@@ -4058,6 +4102,11 @@ struct FoodRow: View {
                     MacroPill(label: String(localized: "C", comment: "Abbreviation for carbs."), value: entry.carbs)
                     MacroPill(label: String(localized: "F", comment: "Abbreviation for fat."), value: entry.fat)
                 }
+            }
+            if showsChevron {
+                Image(systemName: "chevron.forward")
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(.tertiary)
             }
         }
         .padding(.vertical, 4)
@@ -4105,6 +4154,7 @@ struct ProgressTabView: View {
     @State private var showImportedHealthWorkoutHistory = false
     @State private var progressMetric: ProgressMetric = .weight
     @Binding var progressOverviewMode: ProgressOverviewMode
+    var onScan: () -> Void = {}
     @State private var foodRangeStats: ProgressFoodRangeStats?
     @State private var isLoadingFoodRangeStats = false
     /// Daily steps for the selected window; nil while loading.
@@ -4203,6 +4253,9 @@ struct ProgressTabView: View {
                 if progressOverviewMode == .myProgress || !LugmaFeatures.weeklyChallengeEnabled {
                     ScrollView {
                         VStack(spacing: 18) {
+                    TrendsMetricsSection()
+                        .padding(.horizontal)
+
                     // Segmented Picker
                     Picker("Time Range", selection: timeRangeSelection) {
                         ForEach(TimeRange.allCases, id: \.self) { range in
@@ -4210,7 +4263,7 @@ struct ProgressTabView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    .tint(AppColors.calorie)
+                    .tint(LugmaUI.saffron)
                     .padding(.horizontal)
 
                     if timeRange.supportsPeriodNavigation {
@@ -4358,14 +4411,17 @@ struct ProgressTabView: View {
                         }
                         .padding(.vertical)
                     }
-                    .background(AppColors.appBackground)
+                    .lugmaCanvas()
                 } else {
                     WeeklyChallengeView()
                 }
             }
             .readableWidth()
-            .background(AppColors.appBackground)
-            .navigationBarHidden(true)
+            .lugmaCanvas()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: LugmaMetric.self) { metric in
+                MetricDetailView(metric: metric, onScan: onScan)
+            }
             .task(id: foodRangeStatsTaskKey) {
                 isLoadingFoodRangeStats = true
                 // Drop stale nutrition for a different range so charts don't lie
@@ -4654,6 +4710,26 @@ enum ProfileSettingsCategory: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Lugma build 5: each category has its own tile colour.
+    var tileColor: Color {
+        switch self {
+        case .personalInfo: LugmaUI.saffron
+        case .goalsNutrition: LugmaUI.teal
+        case .trackingNotifications: LugmaUI.coral
+        case .aiAccess, .aiProviders: Color(hex: 0x8A7CF0)
+        case .speechToText, .voiceAssistant: Color(hex: 0x4FA3E0)
+        case .appPreferences: LugmaUI.amber
+        case .workout: LugmaUI.weight
+        case .healthData: Color(hex: 0xE0566B)
+        case .dataManagement: Color(hex: 0x7C8A99)
+        case .appUpdates: LugmaUI.teal
+        case .support: LugmaUI.saffron
+        case .helpFeedback: Color(hex: 0x4FA3E0)
+        case .community: LugmaUI.coral
+        case .legal: Color(hex: 0x7C8A99)
+        }
+    }
+
     var aboutCategory: AboutSettingsCategory? {
         switch self {
         case .appUpdates: .appUpdates
@@ -4671,13 +4747,10 @@ private struct ProfileSettingsCategoryRow: View {
 
     var body: some View {
         NavigationLink(value: category) {
-            Label {
+            HStack(spacing: 12) {
+                LugmaIconTile(systemName: category.systemImage, color: category.tileColor, size: 30)
                 Text(category.title)
-                    .font(.system(.body, design: .rounded, weight: .medium))
-            } icon: {
-                Image(systemName: category.systemImage)
-                    .foregroundStyle(AppColors.calorie)
-                    .frame(width: 24)
+                    .font(.system(.body, design: .rounded, weight: .semibold))
             }
         }
         .accessibilityIdentifier("settings.category.\(category.rawValue)")
@@ -4934,9 +5007,22 @@ struct ProfileView: View {
     private var settingsHub: some View {
         List {
             Section {
+                Text("Profile")
+                    .font(.system(size: 34, weight: .heavy, design: .rounded))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                LugmaProfileHeader()
+                    .listRowBackground(LugmaCardBackground())
+            }
+
+            Section {
                 ForEach(ProfileSettingsCategory.preferenceCases) { category in
                     ProfileSettingsCategoryRow(category: category)
                 }
+            } header: {
+                Text("Settings")
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .foregroundStyle(LugmaUI.amber)
             }
             .listRowBackground(AppColors.appCard)
 
@@ -4961,7 +5047,7 @@ struct ProfileView: View {
                 .listRowSeparator(.hidden)
         }
         .scrollContentBackground(.hidden)
-        .background(AppColors.appBackground)
+        .lugmaCanvas()
         .toolbar(.hidden, for: .navigationBar)
     }
 

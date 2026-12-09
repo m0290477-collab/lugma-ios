@@ -40,6 +40,13 @@ struct ChatView: View {
     private var userProfile: UserProfile { profileStore.profile }
     private var messages: [ChatMessage] { chatStore.messages }
 
+    /// Set when Coach opens as a sheet from Summary.
+    var onClose: (() -> Void)?
+
+    init(onClose: (() -> Void)? = nil) {
+        self.onClose = onClose
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -66,6 +73,14 @@ struct ChatView: View {
             .navigationTitle("Coach")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    LugmaHubTitle(title: String(localized: "Coach"), systemName: "sparkles", color: LugmaUI.teal)
+                }
+                if let onClose {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Done", action: onClose).fontWeight(.semibold)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         if !messages.isEmpty { showResetConfirmation = true }

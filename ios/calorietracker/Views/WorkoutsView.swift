@@ -5,6 +5,12 @@ struct WorkoutsView: View {
     @AppStorage(WorkoutTabMode.storageKey) private var selectedModeRaw = WorkoutTabMode.defaultMode.rawValue
     @AppStorage(AppThemeColor.storageKey) private var appThemeColorRaw = AppThemeColor.defaultColor.rawValue
     @State private var workoutLogSession = WorkoutLogSessionState()
+    /// Set when Workouts opens as a sheet from Summary.
+    var onClose: (() -> Void)?
+
+    init(onClose: (() -> Void)? = nil) {
+        self.onClose = onClose
+    }
 
     private var selectedMode: WorkoutTabMode {
         WorkoutTabMode.mode(for: selectedModeRaw)
@@ -33,6 +39,16 @@ struct WorkoutsView: View {
             }
             .readableWidth()
             .background(WorkoutBackground())
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    LugmaHubTitle(title: String(localized: "Workouts"), systemName: "dumbbell.fill", color: LugmaUI.weight)
+                }
+                if let onClose {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Done", action: onClose).fontWeight(.semibold)
+                    }
+                }
+            }
         }
         // Refresh static workout theme tokens without replacing this stack or
         // discarding its route and session-only timer state.

@@ -29,7 +29,7 @@ enum AppThemeColor: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .fudPink: return LocalizedDisplayText.text("Lugma Green", polish: "Zieleń Lugma")
+        case .fudPink: return LocalizedDisplayText.text("Lugma Saffron", polish: "Szafran Lugma")
         case .red: return LocalizedDisplayText.text("Red", polish: "Czerwony")
         case .orange: return LocalizedDisplayText.text("Orange", polish: "Pomarańczowy")
         case .green: return LocalizedDisplayText.text("Green", polish: "Zielony")
@@ -112,7 +112,7 @@ enum AppThemeColor: String, CaseIterable, Identifiable {
     // the Watch, which has no AppThemeColor and rebuilds Colors from the values.
     var startHex: UInt {
         switch self {
-        case .fudPink: return 0x0E8C7A
+        case .fudPink: return 0xE8941F
         case .red: return 0xFF3B30
         case .orange: return 0xFF9500
         case .green: return 0x34C759
@@ -135,7 +135,7 @@ enum AppThemeColor: String, CaseIterable, Identifiable {
 
     var endHex: UInt {
         switch self {
-        case .fudPink: return 0x2DBE9E
+        case .fudPink: return 0xF7C35B
         case .red: return 0xFF6961
         case .orange: return 0xFFB340
         case .green: return 0x62D46F
@@ -187,8 +187,14 @@ enum AppColors {
     static var saffronGradient: [Color] { [Color(hex: 0xF2A93B), Color(hex: 0xF7CD6B)] }
 
     // Background: warm cream in light, system dark in dark
-    static var appBackground: Color { AppAppearancePalette.shared.usesGray ? Color(hex: 0x202124) : Color("appBackground") }
-    static var appCard: Color { AppAppearancePalette.shared.usesGray ? Color(hex: 0x303136) : Color("appCard") }
+    // Lugma build 5: warm cream / deep warm black canvas, warm-white / warm-charcoal cards.
+    static var appBackground: Color { AppAppearancePalette.shared.usesGray ? Color(hex: 0x202124) : LugmaUI.background }
+    static var appCard: Color {
+        if AppAppearancePalette.shared.usesGray { return Color(hex: 0x303136) }
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+            ? UIColor(red: 0.118, green: 0.094, blue: 0.075, alpha: 1)
+            : UIColor(red: 1, green: 0.988, blue: 0.969, alpha: 1) })
+    }
 }
 
 extension Color {
