@@ -153,7 +153,7 @@ struct WaterCard: View {
                     }
                 }
                 .animation(.spring(response: 0.35, dampingFraction: 0.75), value: cups)
-                Text(verbatim: "\(cups)/\(goal) " + tr("cups"))
+                Text(verbatim: Fmt.ltr("\(cups)/\(goal)") + " " + tr("cups"))
                     .font(LFont.caption(12)).foregroundStyle(Palette.inkSoft)
                     .accessibilityIdentifier("water.count")
             }

@@ -44,6 +44,9 @@ func localized(en: String, ar: String) -> String {
 enum Fmt {
     static func int(_ value: Double) -> String { String(Int(value.rounded())) }
 
+    /// Keeps "60/109" in reading order inside Arabic (right-to-left) text.
+    static func ltr(_ text: String) -> String { "\u{2066}" + text + "\u{2069}" }
+
     static func grams(_ value: Double) -> String {
         tr("%@ g", int(value))
     }

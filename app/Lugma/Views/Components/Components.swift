@@ -94,7 +94,7 @@ struct MacroBar: View {
                 Circle().fill(color).frame(width: 7, height: 7)
                 Text(title).font(LFont.caption(12)).foregroundStyle(Palette.inkSoft)
             }
-            Text(verbatim: "\(Fmt.int(value))/" + Fmt.grams(target))
+            Text(verbatim: Fmt.ltr("\(Fmt.int(value))/\(Fmt.int(target))") + " " + tr("g"))
                 .font(LFont.body(14))
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
