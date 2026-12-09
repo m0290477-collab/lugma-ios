@@ -57,6 +57,15 @@ jobs:
           for mode in light dark; do
             for scene in summary meals detail; do SUFFIX="" shoot "$scene" "$mode"; done
           done
+          # Onboarding welcome (not onboarded)
+          xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+          xcrun simctl launch "$UDID" "$BID" --ui-testing --ui-testing-reset
+          sleep 12
+          xcrun simctl io "$UDID" screenshot shots/onboarding_welcome.png
+          xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+          xcrun simctl launch "$UDID" "$BID" --ui-testing --ui-testing-reset -AppleLanguages "(ar)" -AppleLocale ar_IQ
+          sleep 12
+          xcrun simctl io "$UDID" screenshot shots/onboarding_welcome_ar.png
           SUFFIX="_ar" shoot summary dark -AppleLanguages "(ar)" -AppleLocale ar_IQ
           SUFFIX="_ar" shoot meals light -AppleLanguages "(ar)" -AppleLocale ar_IQ
           ls -la shots
