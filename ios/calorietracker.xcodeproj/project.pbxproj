@@ -156,6 +156,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				Localizable.xcstrings,
 			);
 			target = F00D10000000000000000010 /* FudAIWatchWidgetsExtension */;
 		};
