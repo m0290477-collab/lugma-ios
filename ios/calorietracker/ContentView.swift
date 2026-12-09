@@ -4965,10 +4965,43 @@ struct ProfileView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
+    // Settings category pages. Each category is its own small view and the chosen one is
+    // type-erased with AnyView, and the sheets/alerts are applied in small type-erased groups:
+    // one giant `some View` here overflowed the main-thread stack in the Swift runtime
+    // demangler on iOS 27.3 (Lugma build 4 fix).
     private var settingsList: some View {
-            List {
+        let list = AnyView(
+            List { settingsCategoryContent }
+                .scrollContentBackground(.hidden)
+                .modifier(SettingsKeyboardDismissalModifier())
+                .background(AppColors.appBackground)
+        )
+        return settingsDeleteAllDataAlert(settingsGoalAlerts(settingsPickerSheets(settingsInfoAlerts(settingsProfileSheets(list)))))
+    }
+
+    private var settingsCategoryContent: AnyView {
+        guard let settingsCategory else { return AnyView(EmptyView()) }
+        switch settingsCategory {
+        case .personalInfo: return AnyView(personalInfoSections)
+        case .goalsNutrition: return AnyView(goalsNutritionSections)
+        case .appPreferences: return AnyView(appPreferencesSections)
+        case .trackingNotifications: return AnyView(trackingNotificationsSections)
+        case .aiProviders: return AnyView(aiProvidersSections)
+        case .speechToText: return AnyView(speechToTextSections)
+        case .workout: return AnyView(workoutSections)
+        case .healthData: return AnyView(healthDataSections)
+        case .dataManagement: return AnyView(dataManagementSections)
+        default:
+            if let aboutCategory = settingsCategory.aboutCategory {
+                return AnyView(aboutSections(aboutCategory))
+            }
+            return AnyView(EmptyView())
+        }
+    }
+
+    @ViewBuilder
+    private var personalInfoSections: some View {
                 // Section 1: Personal Info
-                if settingsCategory == .personalInfo {
                 Section {
                     Picker(selection: profileBinding.gender) {
                         Text("Male").tag(Gender.male)
@@ -5059,11 +5092,12 @@ struct ProfileView: View {
                     }
                 }
                 .listRowBackground(AppColors.appCard)
-                }
+    }
 
+    @ViewBuilder
+    private var goalsNutritionSections: some View {
                 // Section 2: Goal plan and automation. Daily nutrition targets live in a
                 // separate card below so this section stays easy to scan.
-                if settingsCategory == .goalsNutrition {
                 Section {
                     Picker(selection: profileBinding.goal) {
                         ForEach(WeightGoal.allCases, id: \.self) { goal in
@@ -5290,11 +5324,12 @@ struct ProfileView: View {
                     .tint(.primary)
                 }
                 .listRowBackground(AppColors.appCard)
-                }
+    }
 
+    @ViewBuilder
+    private var appPreferencesSections: some View {
                 // Section 3: Display and input preferences. Tracking features are grouped
                 // separately below so the card does not read as one long control wall.
-                if settingsCategory == .appPreferences {
                 Section {
                     HomeShortcutVisibilitySettings()
                     Toggle(isOn: $hapticsEnabled) {
@@ -5524,11 +5559,12 @@ struct ProfileView: View {
 
                 }
                 .listRowBackground(AppColors.appCard)
-                }
+    }
 
+    @ViewBuilder
+    private var trackingNotificationsSections: some View {
                 // Tracking first, then the notification sections, so one page holds the
                 // features and the reminders that depend on them (#432).
-                if settingsCategory == .trackingNotifications {
                 Section {
                     NavigationLink {
                         MealTimeSettingsView()
@@ -5678,10 +5714,56 @@ struct ProfileView: View {
                 .listRowBackground(AppColors.appCard)
 
                 NotificationSettingsSections()
-                }
+    }
 
-                if settingsCategory == .aiProviders {
+    @ViewBuilder
+    private var aiProvidersSections: some View {
                 Section {
+                    aiPrimaryProviderRows
+
+                    aiTextProviderRows
+
+                    aiFallbackProviderRows
+                }
+                .listRowBackground(AppColors.appCard)
+
+                // Custom AI Instructions (User Context) — prepended to every AI request when non-empty
+                Section {
+                    TextField(
+                        "I live in Germany, assume European portion sizes. I'm on a bodybuilding cut.",
+                        text: $customAIInstructions,
+                        axis: .vertical
+                    )
+                    .lineLimit(3...6)
+                    .autocorrectionDisabled(false)
+                    .focused($customInstructionsFocused)
+
+                    Button {
+                        AIProviderSettings.userContext = customAIInstructions
+                        let canonical = AIProviderSettings.userContext
+                        customAIInstructions = canonical
+                        savedAIInstructions = canonical
+                        customInstructionsFocused = false
+                    } label: {
+                        HStack {
+                            Spacer()
+                            Label("Save", systemImage: "checkmark.circle.fill")
+                                .font(.system(.body, design: .rounded, weight: .semibold))
+                                .foregroundStyle(customAIInstructions == savedAIInstructions ? .secondary : AppColors.calorie)
+                            Spacer()
+                        }
+                    }
+                    .disabled(customAIInstructions == savedAIInstructions)
+                } header: {
+                    Text("Custom AI Instructions")
+                } footer: {
+                    Text("Optional context sent with every AI request — region, diet, athletic goals, anything you'd otherwise repeat each time. Leave empty to disable.")
+                }
+                .listRowBackground(AppColors.appCard)
+    }
+
+    @ViewBuilder
+    private var aiPrimaryProviderRows: some View {
                         AISettingsSubsectionHeader(
                             title: "Primary AI",
                             systemImage: "sparkles",
@@ -5914,7 +5996,10 @@ struct ProfileView: View {
 
                         Gemma4ModelSettingsView(onAvailabilityChange: refreshLocalAIModels)
                         Gemma4ModelSettingsView(modelManager: .e4b, onAvailabilityChange: refreshLocalAIModels)
+    }
 
+    @ViewBuilder
+    private var aiTextProviderRows: some View {
                         AISettingsSubsectionHeader(
                             title: "Text AI",
                             systemImage: "text.bubble.fill",
@@ -6091,7 +6176,10 @@ struct ProfileView: View {
                             }
                         }
                     }
+    }
 
+    @ViewBuilder
+    private var aiFallbackProviderRows: some View {
                         AISettingsSubsectionHeader(
                             title: "Text AI Fallback",
                             systemImage: "text.bubble.fill",
@@ -6301,11 +6389,10 @@ struct ProfileView: View {
                                 }
                             }
                         }
-                }
-                .listRowBackground(AppColors.appCard)
-                }
+    }
 
-                if settingsCategory == .speechToText {
+    @ViewBuilder
+    private var speechToTextSections: some View {
                 Section {
                         AISettingsSubsectionHeader(
                             title: "Speech-to-Text",
@@ -6411,51 +6498,17 @@ struct ProfileView: View {
                         speechFallbackSettingsRows
                 }
                 .listRowBackground(AppColors.appCard)
-                }
+    }
 
-                // Custom AI Instructions (User Context) — prepended to every AI request when non-empty
-                if settingsCategory == .aiProviders {
-                Section {
-                    TextField(
-                        "I live in Germany, assume European portion sizes. I'm on a bodybuilding cut.",
-                        text: $customAIInstructions,
-                        axis: .vertical
-                    )
-                    .lineLimit(3...6)
-                    .autocorrectionDisabled(false)
-                    .focused($customInstructionsFocused)
-
-                    Button {
-                        AIProviderSettings.userContext = customAIInstructions
-                        let canonical = AIProviderSettings.userContext
-                        customAIInstructions = canonical
-                        savedAIInstructions = canonical
-                        customInstructionsFocused = false
-                    } label: {
-                        HStack {
-                            Spacer()
-                            Label("Save", systemImage: "checkmark.circle.fill")
-                                .font(.system(.body, design: .rounded, weight: .semibold))
-                                .foregroundStyle(customAIInstructions == savedAIInstructions ? .secondary : AppColors.calorie)
-                            Spacer()
-                        }
-                    }
-                    .disabled(customAIInstructions == savedAIInstructions)
-                } header: {
-                    Text("Custom AI Instructions")
-                } footer: {
-                    Text("Optional context sent with every AI request — region, diet, athletic goals, anything you'd otherwise repeat each time. Leave empty to disable.")
-                }
-                .listRowBackground(AppColors.appCard)
-                }
-
-                if settingsCategory == .workout {
+    @ViewBuilder
+    private var workoutSections: some View {
                 WorkoutLoggingSettingsSection()
-                }
+    }
 
+    @ViewBuilder
+    private var healthDataSections: some View {
                 // Section 5: Health integration. Destructive and transfer actions are kept
                 // in their own card below so they cannot be mistaken for sync preferences.
-                if settingsCategory == .healthData {
                 Section {
                     // Apple Health
                     HStack {
@@ -6498,9 +6551,10 @@ struct ProfileView: View {
                 }
 
                 BluetoothScaleSettingsSection()
-                }
+    }
 
-                if settingsCategory == .dataManagement {
+    @ViewBuilder
+    private var dataManagementSections: some View {
                 if CloudBackupService.isAvailable { CloudBackupSettingsSection() }
 
                 Section {
@@ -6564,9 +6618,10 @@ struct ProfileView: View {
                 .listRowBackground(AppColors.appCard)
 
                 StorageSettingsSection()
-                }
+    }
 
-                if let aboutCategory = settingsCategory?.aboutCategory {
+    @ViewBuilder
+    private func aboutSections(_ aboutCategory: AboutSettingsCategory) -> some View {
                     if aboutCategory == .appUpdates {
                         AboutAppHeaderSection()
                             .onChange(of: unreadUpdate, initial: true) { _, version in
@@ -6583,11 +6638,11 @@ struct ProfileView: View {
                         updateState: $updateState,
                         refreshUpdateState: refreshUpdateState
                     )
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .modifier(SettingsKeyboardDismissalModifier())
-            .background(AppColors.appBackground)
+    }
+
+    private func settingsProfileSheets(_ content: AnyView) -> AnyView {
+        AnyView(
+            content
             .sheet(isPresented: $showExportDiary) {
                 ExportDiaryView()
             }
@@ -6598,6 +6653,150 @@ struct ProfileView: View {
                 DeleteFoodRangeView()
             }
             .sheet(item: $activeSheet) { sheet in
+                activeSheetContent(sheet)
+            }
+        )
+    }
+
+    private func settingsInfoAlerts(_ content: AnyView) -> AnyView {
+        AnyView(
+            content
+            .alert("Clear Food Log", isPresented: $showClearFoodLogConfirmation) {
+                Button("Cancel", role: .cancel) { }
+                Button("Clear All Logs", role: .destructive) {
+                    foodStore.replaceAllEntries([])
+                }
+            } message: {
+                Text("This will permanently delete all your logged food entries. Your profile, weight entries, favorites, and workout history will be kept. This action cannot be undone.")
+            }
+            .alert("Default to Grams", isPresented: $showDefaultGramsInfo) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("When enabled, new food results open with grams selected even if the AI detects cups, portions, or servings. You can still switch units for each food.")
+            }
+            .alert("Adaptive Goals", isPresented: $showAdaptiveGoalsInfo) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("About once a week when you open the app, Lugma automatically re-runs the full goal calculation — the same one the Recalculate button uses — from your profile, recent logged food, and weight trend. If Energy Burn is on, it uses your measured burn as the maintenance anchor. It skips silently if the AI is unavailable. Turning this off restores the targets from before Adaptive Goals first changed them. This is not medical advice.")
+            }
+            .alert("Energy Burn", isPresented: $showEnergyBurnInfo) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("When on, Lugma uses Apple Health’s recent measured-energy window as your maintenance anchor when calculating goals instead of the formula estimate: measured total energy when enough days are available; otherwise, average measured active energy + formula BMR. No AI is used to read your burn. Requires Apple Health. Works with the Recalculate button and with Adaptive Goals.")
+            }
+            .alert("Apple Health", isPresented: $showWaterHealthDenied) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Lugma can't write water to Apple Health. Allow Water for Lugma in the Health app, then try again.")
+            }
+            .alert(adaptiveGoalAlertTitle, isPresented: $showAdaptiveGoalAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(adaptiveGoalAlertMessage)
+            }
+        )
+    }
+
+    private func settingsPickerSheets(_ content: AnyView) -> AnyView {
+        AnyView(
+            content
+            .sheet(isPresented: $showCalculationMethods) {
+                CalculationMethodsView()
+            }
+            .sheet(isPresented: $showWaterGoalPicker) {
+                WaterGoalPickerSheet(currentGoal: waterDailyGoal, unit: waterUnit) {
+                    waterDailyGoal = $0
+                    WidgetSnapshotWriter.publish(foods: foodStore.entries, profile: profile)
+                }
+            }
+            .sheet(isPresented: $showFastingGoalPicker) {
+                FastingGoalPickerSheet(currentGoalMinutes: fastingDefaultGoalMinutes) {
+                    fastingDefaultGoalMinutes = $0
+                }
+            }
+            .onAppear {
+                // Existing users (and anyone who has never recalculated) start with no baseline.
+                // Seed it to the current inputs so the "recalculate suggested" nudge only appears
+                // after a genuine change from here on, instead of firing on first launch.
+                if UserDefaults.standard.string(forKey: Self.lastRecalcGoalSignatureKey) == nil {
+                    markGoalsRecalculated()
+                }
+            }
+        )
+    }
+
+    private func settingsGoalAlerts(_ content: AnyView) -> AnyView {
+        AnyView(
+            content
+            .alert("Can't Rebalance", isPresented: $showAutoMacroEditAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Calories is locked and both other macros are locked, so there's nothing left to absorb this change. Unlock calories or another macro, then try again.")
+            }
+            .alert("Max 2 Macros Locked", isPresented: $showMaxPinnedAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("At most 2 macros can be locked at a time, so one stays free to balance. Unlock another macro first (tap its lock icon).")
+            }
+            .alert("Invalid Goal Weight", isPresented: $showInvalidGoalWeightAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(invalidGoalWeightMessage)
+            }
+        )
+    }
+
+    private func settingsDeleteAllDataAlert(_ content: AnyView) -> AnyView {
+        AnyView(
+            content
+            .alert("Delete All Data", isPresented: $showDeleteConfirmation) {
+                Button("Cancel", role: .cancel) { }
+                Button("Delete Everything", role: .destructive) {
+                    Task {
+                        // Try the server first. On failure, only the deletion marker
+                        // and bearer survive in Keychain so deletion can retry later.
+                        await weeklyChallengeStore.deleteRemoteProfileForFullReset()
+
+                        // Apple Health samples remain untouched; users manage those
+                        // from the Health app's Sources > Lugma screen.
+                        foodStore.replaceAllEntries([])
+                        weightStore.replaceAllEntries([])
+                        waterStore.clear()
+                        fastingStore.clear()
+                        strengthWorkoutStore.clearAll()
+                        WorkoutRestTimerController.shared.skip()
+                        importedHealthWorkoutStore.clearAll()
+                        FoodCaptureArchive.deleteAll()
+                        FoodImageStore.shared.deleteAll()
+                        notificationManager.cancelAllNotifications()
+                        let domain = Bundle.main.bundleIdentifier ?? ""
+                        UserDefaults.standard.removePersistentDomain(forName: domain)
+                        // The backup service still has backup on in memory; left
+                        // alone, the next background auto-backup would upload this
+                        // emptied phone over the user's iCloud backup.
+                        cloudBackupService.turnOffAfterDeleteAllData()
+                        bluetoothScaleManager?.resetAfterDeleteAllData()
+                        AIProviderSettings.deleteAllData()
+                        SpeechSettings.deleteAllData()
+                        FoodDataCentralSettings.setAPIKey(nil)
+                        chatStore.reset()
+                        WidgetSnapshot.clear()
+                        WidgetCenter.shared.reloadAllTimelines()
+                        hasCompletedOnboarding = false
+                    }
+                }
+            } message: {
+                Text("This will permanently delete all your data including food logs, weight entries, workout history, and profile. This action cannot be undone.")
+            }
+        )
+    }
+
+    private func activeSheetContent(_ sheet: ActiveSheet) -> AnyView {
+        AnyView(activeSheetBody(sheet))
+    }
+
+    @ViewBuilder
+    private func activeSheetBody(_ sheet: ActiveSheet) -> some View {
                 switch sheet {
                 case .editBirthday:
                     NavigationStack {
@@ -6742,116 +6941,6 @@ struct ProfileView: View {
                     )
 
                 }
-            }
-            .alert("Clear Food Log", isPresented: $showClearFoodLogConfirmation) {
-                Button("Cancel", role: .cancel) { }
-                Button("Clear All Logs", role: .destructive) {
-                    foodStore.replaceAllEntries([])
-                }
-            } message: {
-                Text("This will permanently delete all your logged food entries. Your profile, weight entries, favorites, and workout history will be kept. This action cannot be undone.")
-            }
-            .alert("Default to Grams", isPresented: $showDefaultGramsInfo) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("When enabled, new food results open with grams selected even if the AI detects cups, portions, or servings. You can still switch units for each food.")
-            }
-            .alert("Adaptive Goals", isPresented: $showAdaptiveGoalsInfo) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("About once a week when you open the app, Lugma automatically re-runs the full goal calculation — the same one the Recalculate button uses — from your profile, recent logged food, and weight trend. If Energy Burn is on, it uses your measured burn as the maintenance anchor. It skips silently if the AI is unavailable. Turning this off restores the targets from before Adaptive Goals first changed them. This is not medical advice.")
-            }
-            .alert("Energy Burn", isPresented: $showEnergyBurnInfo) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("When on, Lugma uses Apple Health’s recent measured-energy window as your maintenance anchor when calculating goals instead of the formula estimate: measured total energy when enough days are available; otherwise, average measured active energy + formula BMR. No AI is used to read your burn. Requires Apple Health. Works with the Recalculate button and with Adaptive Goals.")
-            }
-            .alert("Apple Health", isPresented: $showWaterHealthDenied) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("Lugma can't write water to Apple Health. Allow Water for Lugma in the Health app, then try again.")
-            }
-            .alert(adaptiveGoalAlertTitle, isPresented: $showAdaptiveGoalAlert) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text(adaptiveGoalAlertMessage)
-            }
-            .sheet(isPresented: $showCalculationMethods) {
-                CalculationMethodsView()
-            }
-            .sheet(isPresented: $showWaterGoalPicker) {
-                WaterGoalPickerSheet(currentGoal: waterDailyGoal, unit: waterUnit) {
-                    waterDailyGoal = $0
-                    WidgetSnapshotWriter.publish(foods: foodStore.entries, profile: profile)
-                }
-            }
-            .sheet(isPresented: $showFastingGoalPicker) {
-                FastingGoalPickerSheet(currentGoalMinutes: fastingDefaultGoalMinutes) {
-                    fastingDefaultGoalMinutes = $0
-                }
-            }
-            .onAppear {
-                // Existing users (and anyone who has never recalculated) start with no baseline.
-                // Seed it to the current inputs so the "recalculate suggested" nudge only appears
-                // after a genuine change from here on, instead of firing on first launch.
-                if UserDefaults.standard.string(forKey: Self.lastRecalcGoalSignatureKey) == nil {
-                    markGoalsRecalculated()
-                }
-            }
-            .alert("Can't Rebalance", isPresented: $showAutoMacroEditAlert) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("Calories is locked and both other macros are locked, so there's nothing left to absorb this change. Unlock calories or another macro, then try again.")
-            }
-            .alert("Max 2 Macros Locked", isPresented: $showMaxPinnedAlert) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("At most 2 macros can be locked at a time, so one stays free to balance. Unlock another macro first (tap its lock icon).")
-            }
-            .alert("Invalid Goal Weight", isPresented: $showInvalidGoalWeightAlert) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text(invalidGoalWeightMessage)
-            }
-            .alert("Delete All Data", isPresented: $showDeleteConfirmation) {
-                Button("Cancel", role: .cancel) { }
-                Button("Delete Everything", role: .destructive) {
-                    Task {
-                        // Try the server first. On failure, only the deletion marker
-                        // and bearer survive in Keychain so deletion can retry later.
-                        await weeklyChallengeStore.deleteRemoteProfileForFullReset()
-
-                        // Apple Health samples remain untouched; users manage those
-                        // from the Health app's Sources > Lugma screen.
-                        foodStore.replaceAllEntries([])
-                        weightStore.replaceAllEntries([])
-                        waterStore.clear()
-                        fastingStore.clear()
-                        strengthWorkoutStore.clearAll()
-                        WorkoutRestTimerController.shared.skip()
-                        importedHealthWorkoutStore.clearAll()
-                        FoodCaptureArchive.deleteAll()
-                        FoodImageStore.shared.deleteAll()
-                        notificationManager.cancelAllNotifications()
-                        let domain = Bundle.main.bundleIdentifier ?? ""
-                        UserDefaults.standard.removePersistentDomain(forName: domain)
-                        // The backup service still has backup on in memory; left
-                        // alone, the next background auto-backup would upload this
-                        // emptied phone over the user's iCloud backup.
-                        cloudBackupService.turnOffAfterDeleteAllData()
-                        bluetoothScaleManager?.resetAfterDeleteAllData()
-                        AIProviderSettings.deleteAllData()
-                        SpeechSettings.deleteAllData()
-                        FoodDataCentralSettings.setAPIKey(nil)
-                        chatStore.reset()
-                        WidgetSnapshot.clear()
-                        WidgetCenter.shared.reloadAllTimelines()
-                        hasCompletedOnboarding = false
-                    }
-                }
-            } message: {
-                Text("This will permanently delete all your data including food logs, weight entries, workout history, and profile. This action cannot be undone.")
-            }
     }
     private var requestTimeoutInput: some View {
         EndEditingDecimalTextField(
