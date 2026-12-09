@@ -214,7 +214,7 @@ struct ContentView: View {
                 LugmaTourView { tourSeen = true; showTour = false }
             }
             .onAppear {
-                if !tourSeen { showTour = true }
+                if !tourSeen && !SimulatorTestEnvironment.isRunningTests { showTour = true }
             }
             .background(VoiceAssistantWindowInstaller(controller: voiceAssistant))
             .task {

@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 /// Where Summary's shortcut cards lead.
@@ -47,6 +48,14 @@ struct SummaryView: View {
                 }
         }
         .tint(LugmaUI.saffron)
+        .task {
+            #if DEBUG && targetEnvironment(simulator)
+            if ScreenshotMode.scene == .detail {
+                try? await Task.sleep(for: .milliseconds(1200))
+                path = [.calories]
+            }
+            #endif
+        }
         .sheet(isPresented: $showEditPinned) {
             PinnedEditorSheet(pinnedRaw: $pinnedRaw)
         }

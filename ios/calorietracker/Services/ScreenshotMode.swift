@@ -21,6 +21,10 @@ enum ScreenshotMode {
         case settings
         case aiProviders
         case voiceSettings
+        // Lugma build 5 redesign
+        case summary
+        case meals
+        case detail
     }
 
     /// Also requires --ui-testing-reset, so the demo data only ever lands in a freshly
@@ -241,6 +245,10 @@ enum ScreenshotMode {
             navigator.show(.settings, settingsSection: .aiProviders)
         case .voiceSettings:
             navigator.show(.settings, settingsSection: .voiceAssistant)
+        case .meals:
+            navigator.show(.home)
+        case .summary, .detail:
+            break
         }
     }
 }
