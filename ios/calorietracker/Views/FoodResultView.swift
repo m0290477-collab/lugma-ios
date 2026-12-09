@@ -27,6 +27,11 @@ struct FoodResultView: View {
     /// False when the review re-logs an entry that already holds one portion of
     /// a split recipe, so that portion is never split again (#458).
     let allowsRecipeServings: Bool
+    /// Lugma build 6: packaged products and liquids.
+    let nutritionSource: String?
+    let servingsPerContainer: Double?
+    let containerUnit: String?
+    let isLiquid: Bool
 
     @State private var baseServingSizeGrams: Double
     @State private var servingUnitOptions: [ServingUnitOption]
@@ -174,6 +179,10 @@ struct FoodResultView: View {
         selectedServingUnit: String? = nil,
         selectedServingQuantity: Double? = nil,
         servingSizeIsKnown: Bool = true,
+        nutritionSource: String? = nil,
+        servingsPerContainer: Double? = nil,
+        containerUnit: String? = nil,
+        isLiquid: Bool = false,
         logDate: Date = .now,
         profile: UserProfile,
         entriesForDate: @escaping (Date) -> [FoodEntry],
@@ -215,6 +224,10 @@ struct FoodResultView: View {
         self.aiAllergens = aiAllergens
         self.usesSavedBarcodeLabel = usesSavedBarcodeLabel
         self.allowsRecipeServings = allowsRecipeServings
+        self.nutritionSource = nutritionSource
+        self.servingsPerContainer = servingsPerContainer
+        self.containerUnit = containerUnit
+        self.isLiquid = isLiquid
         self._baseServingSizeGrams = State(initialValue: servingSizeGrams)
         self._servingUnitOptions = State(initialValue: normalizedServingUnitOptions)
         self._servingSizeIsKnown = State(initialValue: servingSizeIsKnown)
@@ -265,6 +278,32 @@ struct FoodResultView: View {
 
     private var whatIfDayEntries: [FoodEntry] {
         entriesForDate(loggedAt)
+    }
+
+    /// Liquids show ml (and fl oz); everything else grams.
+    private var totalAmountText: String {
+        guard isLiquid else { return "~\(Self.formatGrams(servingSizeGrams)) g" }
+        let density = servingUnitOptions.first { $0.normalizedUnit == "ml" }?.gramsPerUnit ?? 1
+        let ml = servingSizeGrams / max(density, 0.01)
+        let flOz = ml / 29.5735
+        return "~\(Self.formatGrams(ml)) ml · \(ServingUnitEditor.formatQuantity((flOz * 10).rounded() / 10)) fl oz"
+    }
+
+    /// Label servings in the current amount (packaged products).
+    private var currentServings: Double {
+        guard baseServingSizeGrams > 0 else { return 1 }
+        return servingSizeGrams / baseServingSizeGrams
+    }
+
+    /// Sets the amount to `servings` label servings, keeping the chosen unit (container → its own count).
+    private func setServings(_ servings: Double) {
+        guard servings > 0, baseServingSizeGrams > 0 else { return }
+        let grams = baseServingSizeGrams * servings
+        servingSizeGrams = grams
+        let option = selectedServingOption
+        let quantity = option.gramsPerUnit > 0 ? grams / option.gramsPerUnit : grams
+        servingSizeText = ServingUnitEditor.formatQuantity(quantity)
+        AppHaptics.selection()
     }
 
     private static func formatGrams(_ value: Double) -> String {
@@ -501,7 +540,9 @@ struct FoodResultView: View {
                             calories: energyUnit.displayAmount(kcal: Double(scaledCalories)),
                             energySymbol: energyUnit.symbol,
                             protein: scaledProtein, carbs: scaledCarbs, fat: scaledFat,
-                            profile: profile
+                            profile: profile,
+                            sourceTag: PackagedProductDisplay.sourceTitle(nutritionSource),
+                            sourceIcon: PackagedProductDisplay.sourceIcon(nutritionSource)
                         )
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -561,9 +602,18 @@ struct FoodResultView: View {
                             HStack {
                                 Text("Total")
                                 Spacer()
-                                Text("~\(Self.formatGrams(servingSizeGrams)) g")
+                                Text(totalAmountText)
                                     .foregroundStyle(.secondary)
                             }
+                        }
+                        if servingSizeIsKnown, let servingsPerContainer {
+                            PackagedServingControls(
+                                servings: currentServings,
+                                servingsPerContainer: servingsPerContainer,
+                                containerTitle: containerUnit ?? String(localized: "container"),
+                                onChange: setServings,
+                                onWholeContainer: { setServings(servingsPerContainer) }
+                            )
                         }
                     }
 

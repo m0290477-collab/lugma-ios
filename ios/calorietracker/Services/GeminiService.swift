@@ -46,6 +46,13 @@ struct GeminiService {
         var ingredients: [MealIngredient] = []
         var productMetadata: FoodProductMetadata? = nil
         var aiAllergens: [String] = []
+        /// Lugma build 6: where the numbers came from ("label", "brand", "estimated").
+        var nutritionSource: String? = nil
+        /// Packaged products: label servings in the whole container, and its unit ("bottle").
+        var servingsPerContainer: Double? = nil
+        var containerUnit: String? = nil
+        /// Drinks and other pourable foods show ml / fl oz instead of grams.
+        var isLiquid = false
 
         /// When the model also returned a breakdown, the header macros are the sum of that list.
         func withIngredientMacroTotals() -> FoodAnalysis {
@@ -208,11 +215,11 @@ struct GeminiService {
     }
 
     private static let foodAnalysisJSONShape = """
-    {"name":"...","calories":0,"protein":0.0,"carbs":0.0,"fat":0.0,"serving_size_grams":0.0,"emoji":"🍽️","sugar":0.0,"added_sugar":0.0,"fiber":0.0,"saturated_fat":0.0,"monounsaturated_fat":0.0,"polyunsaturated_fat":0.0,"trans_fat":0.0,"cholesterol":0.0,"caffeine":0.0,"creatine":0.0,"beta_alanine":0.0,"l_citrulline":0.0,"l_carnitine":0.0,"l_arginine":0.0,"taurine":0.0,"betaine":0.0,"hmb":0.0,"sodium":0.0,"potassium":0.0,"calcium":0.0,"iron":0.0,"magnesium":0.0,"zinc":0.0,"vitamin_a":0.0,"vitamin_c":0.0,"vitamin_d":0.0,"vitamin_b12":0.0,"vitamin_e":0.0,"vitamin_k":0.0,"folate":0.0,"omega_3":0.0,"ingredients":[],"unit_options":[]}
+    {"name":"...","calories":0,"protein":0.0,"carbs":0.0,"fat":0.0,"serving_size_grams":0.0,"emoji":"🍽️","sugar":0.0,"added_sugar":0.0,"fiber":0.0,"saturated_fat":0.0,"monounsaturated_fat":0.0,"polyunsaturated_fat":0.0,"trans_fat":0.0,"cholesterol":0.0,"caffeine":0.0,"creatine":0.0,"beta_alanine":0.0,"l_citrulline":0.0,"l_carnitine":0.0,"l_arginine":0.0,"taurine":0.0,"betaine":0.0,"hmb":0.0,"sodium":0.0,"potassium":0.0,"calcium":0.0,"iron":0.0,"magnesium":0.0,"zinc":0.0,"vitamin_a":0.0,"vitamin_c":0.0,"vitamin_d":0.0,"vitamin_b12":0.0,"vitamin_e":0.0,"vitamin_k":0.0,"folate":0.0,"omega_3":0.0,"nutrition_source":"estimated","servings_per_container":null,"container_unit":null,"is_liquid":false,"ingredients":[],"unit_options":[]}
     """
 
     private static let foodAnalysisJSONShapeWithoutEmoji = """
-    {"name":"...","calories":0,"protein":0.0,"carbs":0.0,"fat":0.0,"serving_size_grams":0.0,"sugar":0.0,"added_sugar":0.0,"fiber":0.0,"saturated_fat":0.0,"monounsaturated_fat":0.0,"polyunsaturated_fat":0.0,"trans_fat":0.0,"cholesterol":0.0,"caffeine":0.0,"creatine":0.0,"beta_alanine":0.0,"l_citrulline":0.0,"l_carnitine":0.0,"l_arginine":0.0,"taurine":0.0,"betaine":0.0,"hmb":0.0,"sodium":0.0,"potassium":0.0,"calcium":0.0,"iron":0.0,"magnesium":0.0,"zinc":0.0,"vitamin_a":0.0,"vitamin_c":0.0,"vitamin_d":0.0,"vitamin_b12":0.0,"vitamin_e":0.0,"vitamin_k":0.0,"folate":0.0,"omega_3":0.0,"ingredients":[],"unit_options":[]}
+    {"name":"...","calories":0,"protein":0.0,"carbs":0.0,"fat":0.0,"serving_size_grams":0.0,"sugar":0.0,"added_sugar":0.0,"fiber":0.0,"saturated_fat":0.0,"monounsaturated_fat":0.0,"polyunsaturated_fat":0.0,"trans_fat":0.0,"cholesterol":0.0,"caffeine":0.0,"creatine":0.0,"beta_alanine":0.0,"l_citrulline":0.0,"l_carnitine":0.0,"l_arginine":0.0,"taurine":0.0,"betaine":0.0,"hmb":0.0,"sodium":0.0,"potassium":0.0,"calcium":0.0,"iron":0.0,"magnesium":0.0,"zinc":0.0,"vitamin_a":0.0,"vitamin_c":0.0,"vitamin_d":0.0,"vitamin_b12":0.0,"vitamin_e":0.0,"vitamin_k":0.0,"folate":0.0,"omega_3":0.0,"nutrition_source":"estimated","servings_per_container":null,"container_unit":null,"is_liquid":false,"ingredients":[],"unit_options":[]}
     """
 
     private static let nutritionLabelJSONShape = """
@@ -239,6 +246,18 @@ struct GeminiService {
     quantity is the number of units in the whole analyzed amount, and grams_per_unit is the grams in one unit. For every item, quantity * grams_per_unit must approximately equal serving_size_grams. Do not include g/gram/grams as an option.
     Return [] when there is no reliable non-gram unit. An empty array is a complete, valid answer.
     Never invent a count from the food name or total grams. Only return a countable unit when its quantity is stated in the user's text, visible in the image or label, or strongly implied by the described or visible analyzed portion. Do not assume quantity is 1 merely because the food is commonly sold or served as one piece.
+    """
+
+    /// Lugma build 6: packaged products are logged from their label, one serving by default.
+    static let packagedProductInstruction = """
+    PACKAGED OR BRANDED PRODUCTS (bottle, can, carton, jar, box, bag, packet, bar):
+    - Identify the brand and the exact product and flavor and put them in name (for example "Simply Lemonade with Blueberry").
+    - If a Nutrition Facts or nutrition information panel is legible in any image, read the serving size, servings per container and the per-serving values exactly. If it is not legible but you recognize the exact product, use that product's published label values. Never estimate a packaged product from generic category averages or from density when label values are known.
+    - Return the nutrition for ONE label serving: calories, macros and nutrients are per serving, and serving_size_grams is the weight of one serving (drinks: millilitres x density; use 1.0 g/ml for water-like drinks and about 1.04 g/ml for juice, lemonade and soda).
+    - nutrition_source: "label" when read from a visible label, "brand" when taken from known data for that exact product, otherwise "estimated". servings_per_container: the label's number (or container volume / serving volume), else null. container_unit: "bottle", "can", "carton", "bag", "box", "packet" or "bar", else null. is_liquid: true for drinks and pourable liquids.
+    - unit_options for a packaged product, in this order: the label's serving unit with quantity 1 (for example {"unit":"cup","quantity":1,"grams_per_unit":250}), then the container unit with quantity = 1 / servings_per_container and grams_per_unit = serving grams x servings_per_container, then for liquids "ml" and "fl oz" (grams_per_unit = grams in 1 ml and in 1 fl oz).
+    - Worked example: a 52 fl oz (1.54 L) lemonade bottle whose label says 110 kcal and 28 g carbs per 8 fl oz (240 ml) has 6.5 servings. Return calories 110, carbs 28, serving_size_grams 250, servings_per_container 6.5, container_unit "bottle", nutrition_source "label", is_liquid true, unit_options [{"unit":"cup","quantity":1,"grams_per_unit":250},{"unit":"bottle","quantity":0.1538,"grams_per_unit":1625},{"unit":"ml","quantity":240,"grams_per_unit":1.04},{"unit":"fl oz","quantity":8,"grams_per_unit":31.25}]. The whole bottle is then 715 kcal and 182 g carbs.
+    For freshly prepared or unpackaged food: nutrition_source "estimated", servings_per_container null, container_unit null, is_liquid true only for drinks and soups (and then prefer ml / cup units).
     """
 
     private static let ingredientBreakdownInstruction = """
@@ -346,6 +365,7 @@ struct GeminiService {
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
         \(IraqiDishes.promptHint)
+        \(Self.packagedProductInstruction)
         When supported by the text, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet for packaged foods.
         Include a single food emoji that best represents the food. Use null for any nutrient you cannot estimate.
         """
@@ -385,6 +405,7 @@ struct GeminiService {
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
         \(IraqiDishes.promptHint)
+        \(Self.packagedProductInstruction)
         When supported by the image or label, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet for packaged foods. For a whole or mostly-whole divisible food, count only clearly visible pieces or slices and derive grams_per_unit from serving_size_grams / quantity.
         Use null for any nutrient you cannot estimate.
         """
@@ -419,6 +440,7 @@ struct GeminiService {
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
         \(IraqiDishes.promptHint)
+        \(Self.packagedProductInstruction)
         When supported by the image, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet for packaged foods. For a whole or mostly-whole divisible food, count only clearly visible pieces or slices and derive grams_per_unit from serving_size_grams / quantity.
         Give your best estimate for the visible food amount shown in the image. For whole/mostly-whole cakes, pizzas, pies, loaves, or similar foods, estimate the total visible item/remaining item weight rather than defaulting to one slice. Use null for any nutrient you cannot estimate.
         """
@@ -491,6 +513,7 @@ struct GeminiService {
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
         \(IraqiDishes.promptHint)
+        \(Self.packagedProductInstruction)
         When supported by the images or label, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet/bar for packaged foods.
         Give your best estimate for the actual amount shown or implied across the images. Use null for any nutrient you cannot estimate.
         """
@@ -1828,7 +1851,7 @@ struct GeminiService {
             requiresServingUnitFallback: parsedUnitOptions.requiresFallback,
             ingredients: ingredients,
             aiAllergens: allergenIDs(from: json["allergens"])
-        ).withIngredientMacroTotals()
+        ).withIngredientMacroTotals().withPackagedProductFields(from: json)
     }
 
     /// The prompts ask for at most this many entries; a longer list is dropped, never truncated.
@@ -2141,8 +2164,10 @@ struct GeminiService {
         }
 
         updated.servingUnitOptions = options
-        updated.selectedServingUnit = options.first?.unit
-        updated.selectedServingQuantity = options.first?.quantity(for: analysis.servingSizeGrams)
+        // Keep the container / ml / fl oz units of a packaged product or drink (build 6).
+        updated.servingUnitOptions = FoodAnalysis.packagedOptions(for: updated)
+        updated.selectedServingUnit = updated.servingUnitOptions.first?.unit
+        updated.selectedServingQuantity = updated.servingUnitOptions.first?.quantity(for: analysis.servingSizeGrams)
         return updated
     }
 

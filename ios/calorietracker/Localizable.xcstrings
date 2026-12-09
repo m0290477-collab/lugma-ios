@@ -204896,6 +204896,96 @@
           }
         }
       }
+    },
+    "Label" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملصق"
+          }
+        }
+      }
+    },
+    "Brand data" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات الماركة"
+          }
+        }
+      }
+    },
+    "Estimated" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقديري"
+          }
+        }
+      }
+    },
+    "container" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العبوة"
+          }
+        }
+      }
+    },
+    "Servings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحصص"
+          }
+        }
+      }
+    },
+    "Fewer servings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حصص أقل"
+          }
+        }
+      }
+    },
+    "More servings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حصص أكثر"
+          }
+        }
+      }
+    },
+    "Whole %@ · %@ servings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كامل %1$@ · %2$@ حصص"
+          }
+        }
+      }
+    },
+    "Nutrition source: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصدر القيم الغذائية: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
