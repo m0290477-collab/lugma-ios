@@ -147,8 +147,7 @@ struct ScanScreen: View {
 
     private func backToCamera() {
         task?.cancel()
-        item = nil
-        image = nil
+        // Keep `item` until the review view has animated away: its binding unwraps it.
         phase = .camera
         scan.resume()
     }

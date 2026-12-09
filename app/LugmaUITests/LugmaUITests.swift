@@ -259,10 +259,16 @@ final class LugmaUITests: XCTestCase {
         tap("me.lang.en")
         XCTAssertEqual(text("me.title"), "Me")
         tap("me.deleteAll")
+        XCTAssertTrue(app.buttons["Delete everything"].firstMatch.waitForExistence(timeout: 5))
+        // iOS 26 shows the dialog as a popover without a Cancel button: dismiss by tapping outside.
         let cancel = app.buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
-        cancel.tap()
+        if cancel.exists && cancel.isHittable {
+            cancel.tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        }
         XCTAssertEqual(text("me.title"), "Me")
+        XCTAssertTrue(el("me.target").exists, "still onboarded, nothing deleted")
     }
 
     func testDeleteAllReturnsToOnboarding() {
