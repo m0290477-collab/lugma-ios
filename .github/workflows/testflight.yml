@@ -48,6 +48,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Signing values
+        if: inputs.upload != 'no'
         env:
           S_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           S_KEYID: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
