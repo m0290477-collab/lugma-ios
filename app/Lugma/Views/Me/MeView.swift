@@ -87,7 +87,7 @@ struct ProRow: View {
                     Text(tr("Unlimited scans and smarter insights")).font(LFont.body(13)).foregroundStyle(Palette.inkSoft)
                 }
                 Spacer()
-                Image(systemName: "chevron.forward").foregroundStyle(Palette.inkSoft).flipsForRightToLeftLayoutDirection(true)
+                Image(systemName: "chevron.forward").foregroundStyle(Palette.inkSoft)
             }
             .glassCard(padding: 14)
         }

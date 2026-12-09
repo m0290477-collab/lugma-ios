@@ -69,13 +69,14 @@ enum AIClient {
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let data: Data
-        let response: URLResponse
+        let result: (Data, URLResponse)
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
+            result = try await URLSession.shared.data(for: request)
         } catch {
             throw AIError.offline
         }
+        let data = result.0
+        let response = result.1
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         switch status {
         case 200: break

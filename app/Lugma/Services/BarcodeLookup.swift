@@ -14,7 +14,7 @@ enum BarcodeLookup {
         request.setValue("Lugma/1.0 (iOS; hello@irqus.com)", forHTTPHeaderField: "User-Agent")
         let data: Data
         do {
-            (data, _) = try await URLSession.shared.data(for: request)
+            data = try await URLSession.shared.data(for: request).0
         } catch {
             throw AIError.offline
         }

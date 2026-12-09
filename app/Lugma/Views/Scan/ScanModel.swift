@@ -29,7 +29,7 @@ final class ScanModel {
     private let lockDuration: TimeInterval = 0.9
 
     var hasTorch: Bool { engine.hasTorch }
-    var isLive: Bool { ![.starting, .denied, .unavailable].contains(state) }
+    var isLive: Bool { ![CameraState.starting, CameraState.denied, CameraState.unavailable].contains(state) }
 
     func start() {
         engine.onObservation = { [weak self] in self?.handle($0) }
