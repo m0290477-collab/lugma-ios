@@ -43,17 +43,21 @@ struct ReviewHero: View {
     var emoji: String
 
     var body: some View {
-        ZStack {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                Palette.saffronGradient
-                Text(emoji).font(.system(size: 110)).shadow(color: .black.opacity(0.25), radius: 16, y: 10)
+        // Fixed-size frame first, image as an overlay: a fill image must never widen the layout.
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 330)
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    ZStack {
+                        Palette.saffronGradient
+                        Text(emoji).font(.system(size: 110)).shadow(color: .black.opacity(0.25), radius: 16, y: 10)
+                    }
+                }
             }
-        }
-        .frame(height: 330)
-        .frame(maxWidth: .infinity)
-        .clipped()
+            .clipped()
         .overlay(LinearGradient(colors: [.black.opacity(0.35), .clear, .clear], startPoint: .top, endPoint: .bottom))
     }
 }
@@ -162,7 +166,7 @@ struct MacroPills: View {
 
     private func pill(_ title: String, _ grams: Double, _ color: Color) -> some View {
         VStack(spacing: 4) {
-            Text(verbatim: Fmt.int(grams) + tr("g"))
+            Text(Fmt.grams(grams))
                 .font(LFont.title(19)).foregroundStyle(Palette.ink).monospacedDigit()
                 .contentTransition(.numericText(value: grams))
             HStack(spacing: 4) {

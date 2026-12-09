@@ -100,7 +100,7 @@ struct PlanStep: View {
 
     private func planPill(_ title: String, _ grams: Int, _ color: Color) -> some View {
         VStack(spacing: 4) {
-            Text(verbatim: "\(grams)" + tr("g")).font(LFont.title(20)).foregroundStyle(Palette.ink)
+            Text(Fmt.grams(Double(grams))).font(LFont.title(20)).foregroundStyle(Palette.ink)
             Text(title).font(LFont.caption(12)).foregroundStyle(color)
         }
         .frame(maxWidth: .infinity)
