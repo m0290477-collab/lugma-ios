@@ -37,7 +37,7 @@ struct WorkoutTextView: View {
                         "20 minutes of rope skipping",
                         "3 sets of 10 bench presses at 40 kg",
                         "Standing calf raise machine, 3 sets of 20, RPE 6"
-                    ])
+                    ], showsDishChips: false)
                 }
             } else {
                 reviewContent.frame(width: 340, height: 480)

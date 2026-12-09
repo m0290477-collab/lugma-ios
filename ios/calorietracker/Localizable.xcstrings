@@ -204150,6 +204150,56 @@
           }
         }
       }
+    },
+    "Made by IRQUS" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من صنع IRQUS"
+          }
+        }
+      }
+    },
+    "Based on Fud AI by Apoorv Darshan · MIT License" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مبني على Fud AI من Apoorv Darshan · رخصة MIT"
+          }
+        }
+      }
+    },
+    "Based on Fud AI" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مبني على Fud AI"
+          }
+        }
+      }
+    },
+    "by Apoorv Darshan · MIT License" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من Apoorv Darshan · رخصة MIT"
+          }
+        }
+      }
+    },
+    "Help & Support" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساعدة والدعم"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

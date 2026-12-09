@@ -58,28 +58,8 @@ enum AppThemeColor: String, CaseIterable, Identifiable {
         [Color(hex: startHex), Color(hex: endHex)]
     }
 
-    var alternateIconName: String? {
-        switch self {
-        case .fudPink: return nil
-        case .red: return "AppIconRed"
-        case .orange: return "AppIconOrange"
-        case .green: return "AppIconGreen"
-        case .mint: return "AppIconMint"
-        case .teal: return "AppIconTeal"
-        case .blue: return "AppIconBlue"
-        case .purple: return "AppIconPurple"
-        case .yellow: return "AppIconYellow"
-        case .coral: return "AppIconCoral"
-        case .roseGold: return "AppIconRoseGold"
-        case .mochaBrown: return "AppIconMochaBrown"
-        case .indigo: return "AppIconIndigo"
-        case .lavender: return "AppIconLavender"
-        case .skyCyan: return "AppIconSkyCyan"
-        case .graphite: return "AppIconGraphite"
-        case .babyPink: return "AppIconBabyPink"
-        case .lime: return "AppIconLime"
-        }
-    }
+    /// Lugma ships one app icon; themes only change the accent colour.
+    var alternateIconName: String? { nil }
 
     static var current: AppThemeColor {
         guard let rawValue = UserDefaults.standard.string(forKey: storageKey),
@@ -132,7 +112,7 @@ enum AppThemeColor: String, CaseIterable, Identifiable {
     // the Watch, which has no AppThemeColor and rebuilds Colors from the values.
     var startHex: UInt {
         switch self {
-        case .fudPink: return 0xFF375F
+        case .fudPink: return 0x0E8C7A
         case .red: return 0xFF3B30
         case .orange: return 0xFF9500
         case .green: return 0x34C759
@@ -155,7 +135,7 @@ enum AppThemeColor: String, CaseIterable, Identifiable {
 
     var endHex: UInt {
         switch self {
-        case .fudPink: return 0xFF6B8A
+        case .fudPink: return 0x2DBE9E
         case .red: return 0xFF6961
         case .orange: return 0xFFB340
         case .green: return 0x62D46F

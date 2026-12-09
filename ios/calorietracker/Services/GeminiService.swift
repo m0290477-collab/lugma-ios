@@ -345,6 +345,7 @@ struct GeminiService {
         \(Self.nutrientUnitsInstruction)
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
+        \(IraqiDishes.promptHint)
         When supported by the text, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet for packaged foods.
         Include a single food emoji that best represents the food. Use null for any nutrient you cannot estimate.
         """
@@ -383,6 +384,7 @@ struct GeminiService {
         \(Self.nutrientUnitsInstruction)
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
+        \(IraqiDishes.promptHint)
         When supported by the image or label, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet for packaged foods. For a whole or mostly-whole divisible food, count only clearly visible pieces or slices and derive grams_per_unit from serving_size_grams / quantity.
         Use null for any nutrient you cannot estimate.
         """
@@ -416,6 +418,7 @@ struct GeminiService {
         \(Self.nutrientUnitsInstruction)
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
+        \(IraqiDishes.promptHint)
         When supported by the image, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet for packaged foods. For a whole or mostly-whole divisible food, count only clearly visible pieces or slices and derive grams_per_unit from serving_size_grams / quantity.
         Give your best estimate for the visible food amount shown in the image. For whole/mostly-whole cakes, pizzas, pies, loaves, or similar foods, estimate the total visible item/remaining item weight rather than defaulting to one slice. Use null for any nutrient you cannot estimate.
         """
@@ -487,6 +490,7 @@ struct GeminiService {
         \(Self.nutrientUnitsInstruction)
         \(Self.servingUnitOptionsInstruction)
         \(Self.ingredientBreakdownInstruction)
+        \(IraqiDishes.promptHint)
         When supported by the images or label, use slice/piece for discrete foods, ml/cup/fl oz for liquids, tbsp/tsp for spooned foods, and can/packet/bar for packaged foods.
         Give your best estimate for the actual amount shown or implied across the images. Use null for any nutrient you cannot estimate.
         """

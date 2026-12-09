@@ -9,8 +9,8 @@ struct WatchNutritionView: View {
 
     private var themeGradient: [Color] {
         [
-            Color(hex: receiver.snapshot.themeStartHex ?? 0xFF375F),
-            Color(hex: receiver.snapshot.themeEndHex ?? 0xFF6B8A),
+            Color(hex: receiver.snapshot.themeStartHex ?? 0x0E8C7A),
+            Color(hex: receiver.snapshot.themeEndHex ?? 0x2DBE9E),
         ]
     }
 

@@ -11,7 +11,7 @@ nonisolated enum PinkNeoFlash {
     static let insetDark: UInt = 0x141416
     static let inkLight: UInt = 0x171219
     static let inkDark: UInt = 0xF9F5F7
-    static let pink: UInt = 0xFF006A
+    static let pink: UInt = 0x0E8C7A  // Lugma teal (name kept for call sites)
     static let mutedLight: UInt = 0x655D65
     static let mutedDark: UInt = 0xBDB4BD
 

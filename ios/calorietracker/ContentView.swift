@@ -1514,8 +1514,287 @@ private var dailyStepsTaskKey: String {
         // Explicit observation tracking — reads profileStore.profile at body root
         // so SwiftUI invalidates this view on every profile mutation.
         let _ = profileStore.profile
-        @Bindable var navigator = assistantNavigator
         return NavigationStack {
+            homeListCore
+            .sheet(isPresented: $showHostedQuotaPaywall) {
+                HostedQuotaSoftPaywall(
+                    onBuyCreditsOrUpgrade: {
+                        if RevenueCatManager.shared.hasHostedEntitlement {
+                            showHostedCredits = true
+                        } else {
+                            showHostedPaywall = true
+                        }
+                    },
+                    onSwitchBYOK: {}
+                )
+            }
+            .sheet(isPresented: $showHostedPaywall) {
+                HostedPaywallView()
+            }
+            .sheet(isPresented: $showHostedCredits) {
+                HostedCreditsSheet()
+            }
+            .alert("Food logging paused", isPresented: $showFoodLoggingBlocked) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("End or cancel your active fast before logging food.")
+            }
+            .alert("Fasting Tracking off", isPresented: $showFastingQuickActionDisabled) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Enable Fasting Tracking in Settings to use this shortcut.")
+            }
+            .sheet(isPresented: $showNutritionDetail) {
+                NutritionDetailView(date: selectedDate, homeTopNutrientsRaw: $homeTopNutrientsRaw)
+            }
+            .task { await openScreenshotNutritionIfRequested() }
+            .sheet(isPresented: $showCustomWaterLog) {
+                WaterCustomAmountSheet(unit: waterUnit, onAdd: logWater)
+            }
+            .onOpenURL { url in handleIncomingURL(url) }
+            .onAppear {
+                checkAndConsumeSharedImage()
+                prewarmFoodDestinations()
+            }
+            .task(id: quickActionRequest?.id) {
+                presentQuickActionIfPossible()
+            }
+            .task(id: foodLogMethodRequest?.id) {
+                presentFoodLogMethodIfPossible()
+            }
+            .onChange(of: activeSheet) { oldValue, newValue in
+                if oldValue != nil && newValue == nil {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        presentQuickActionIfPossible()
+                        presentFoodLogMethodIfPossible()
+                    }
+                } else {
+                    presentQuickActionIfPossible()
+                    presentFoodLogMethodIfPossible()
+                }
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    checkAndConsumeSharedImage()
+                    Task { await refreshDailySteps() }
+                    // Returned to the foreground -> replay the fill-from-zero reveal.
+                    // Gated on wasBackgrounded so transient .inactive blips (control
+                    // center, app switcher) don't retrigger it.
+                    if wasBackgrounded {
+                        launchFillEpoch += 1
+                        wasBackgrounded = false
+                    }
+                    homeBurnRefreshGeneration += 1
+                } else if newPhase == .background {
+                    wasBackgrounded = true
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .fudBarcodeAlertScanLabel)) { notification in
+                retryRequest = nil
+                openCameraForNutritionLabel(barcode: notification.object as? String)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .fudBarcodeAlertRetry)) { _ in
+                retryLastRequest()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .fudBarcodeAlertCancel)) { _ in
+                retryRequest = nil
+            }
+        }
+    }
+
+    /// Split out of homeContent so the type-checker handles the long modifier chain.
+    private var homeListCore: some View {
+        homeListBase
+            .sheet(item: $activeSheet) { sheet in
+                switch sheet {
+                case .analyzing, .analyzingText, .lookingUpBarcode, .foodResult:
+                    // Drive content from foodLogPhase, not the captured `sheet`
+                    // value — `.sheet(item:)` will not recreate the body when
+                    // identity stays `foodLog`.
+                    Group {
+                    switch foodLogPhase {
+                    case .analyzing:
+                        AnalyzingView(image: currentImage, progressTracker: analysisProgressTracker, onCancel: cancelAnalysis)
+                    case .analyzingText:
+                        AnalyzingView(image: nil, message: String(localized: "Looking up nutrition..."), progressTracker: analysisProgressTracker, onCancel: cancelAnalysis)
+                    case .lookingUpBarcode:
+                        AnalyzingView(image: nil, message: String(localized: "Looking up barcode..."), progressTracker: analysisProgressTracker, onCancel: cancelAnalysis)
+                    case .result:
+                    if let result = currentFoodResult {
+                        FoodResultView(
+                            images: currentImages,
+                            emoji: currentEmoji,
+                            source: currentFoodSource,
+                            name: result.name,
+                            calories: result.calories,
+                            protein: result.protein,
+                            carbs: result.carbs,
+                            fat: result.fat,
+                            ingredients: result.ingredients,
+                            progressiveMeal: result.progressiveMeal,
+                            productMetadata: result.productMetadata,
+                            aiAllergens: result.aiAllergens,
+                            usesSavedBarcodeLabel: currentFoodResultUsesSavedLabel,
+                            allowsRecipeServings: !currentFoodResultIsLoggedPortion,
+                            servingSizeGrams: result.servingSizeGrams,
+                            sugar: result.sugar,
+                            addedSugar: result.addedSugar,
+                            fiber: result.fiber,
+                            saturatedFat: result.saturatedFat,
+                            monounsaturatedFat: result.monounsaturatedFat,
+                            polyunsaturatedFat: result.polyunsaturatedFat,
+                            cholesterol: result.cholesterol,
+                            caffeine: result.caffeine,
+                            supplementalNutrients: result.supplementalNutrients,
+                            sodium: result.sodium,
+                            potassium: result.potassium,
+                            transFat: result.transFat,
+                            calcium: result.calcium,
+                            iron: result.iron,
+                            magnesium: result.magnesium,
+                            zinc: result.zinc,
+                            vitaminA: result.vitaminA,
+                            vitaminC: result.vitaminC,
+                            vitaminD: result.vitaminD,
+                            vitaminB12: result.vitaminB12,
+                            vitaminE: result.vitaminE,
+                            vitaminK: result.vitaminK,
+                            folate: result.folate,
+                            omega3: result.omega3,
+                            servingUnitOptions: result.servingUnitOptions,
+                            selectedServingUnit: result.selectedServingUnit,
+                            selectedServingQuantity: result.selectedServingQuantity,
+                            servingSizeIsKnown: result.servingSizeIsKnown,
+                            logDate: logDateForSelectedDay,
+                            profile: userProfile,
+                            entriesForDate: { foodStore.entries(for: $0) },
+                            weightMetric: weightUnitRaw == "kg",
+                            onLog: { entry in
+                                if !foodStore.addEntry(entry) { showFoodLoggingBlocked = true }
+                            }
+                        )
+                    }
+                    }
+                    }
+                    .id(foodLogPhase)
+                case .editFood:
+                    if let editingEntry {
+                        EditFoodEntryView(entry: editingEntry)
+                    }
+                case .importSharedMeal:
+                    ImportSharedMealView(meals: pendingSharedMeals) { meals in
+                        let logDate = logDateForSelectedDay
+                        for meal in meals {
+                            if !foodStore.addEntry(meal.duplicatedForLogging(at: logDate, mealType: meal.mealType)) {
+                                showFoodLoggingBlocked = true
+                                break
+                            }
+                        }
+                        activeSheet = nil
+                    } onCancel: {
+                        activeSheet = nil
+                    }
+                }
+            }
+            .sheet(item: $savedMealsMode, content: { mode in
+                RecentsView(mode: mode, logDate: logDateForSelectedDay, onReview: { entry in
+                    afterLoggingPresentationDismisses {
+                        labelScanBarcode.clear()
+                        currentImages = entry.parentImageData.compactMap(UIImage.init(data:))
+                        currentImage = currentImages.first
+                        currentEmoji = entry.emoji
+                        currentFoodSource = entry.source
+                        currentFoodResult = entry.reviewAnalysis
+                        currentFoodResultUsesSavedLabel = false
+                        currentFoodResultIsLoggedPortion = RecipeServings.isLoggedPortion(options: entry.servingUnitOptions)
+                        foodLogPhase = .result
+                        activeSheet = .foodResult
+                    }
+                })
+            })
+            .sheet(isPresented: $showCopyFromDaySheet) {
+                CopyFromDaySheet(targetDate: selectedDate)
+            }
+            .sheet(isPresented: $showFastingStart) {
+                FastingStartSheet(defaultGoalMinutes: fastingDefaultGoalMinutes) { goalMinutes in
+                    startFast(goalMinutes: goalMinutes)
+                }
+            }
+            .sheet(item: $editingFastingSession) { session in
+                FastingSessionEditorView(
+                    session: session,
+                    onSave: { updated in
+                        let saved = fastingStore.update(updated)
+                        if saved { refreshFastingGoalNotification() }
+                        return saved
+                    },
+                    onEndNow: { updated in
+                        guard fastingStore.update(updated) else { return false }
+                        return endFast()
+                    },
+                    onDelete: { removed in
+                        fastingStore.delete(id: removed.id)
+                        refreshFastingGoalNotification()
+                    }
+                )
+            }
+            .sheet(isPresented: $showSiriPhrases) {
+                NavigationStack {
+                    SiriPhrasesSettingsView()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    showSiriPhrases = false
+                                }
+                            }
+                        }
+                }
+            }
+            .interactiveDismissDisabled(foodLogPhase.isLoading && (
+                activeSheet == .analyzing || activeSheet == .analyzingText || activeSheet == .lookingUpBarcode
+            ))
+            .photosPicker(
+                isPresented: $showPhotoPicker,
+                selection: $selectedPhotoItems,
+                maxSelectionCount: mealPhotoLimit,
+                selectionBehavior: .ordered,
+                matching: .images
+            )
+            .onChange(of: selectedPhotoItems) { oldValue, newValue in
+                guard !newValue.isEmpty else { return }
+                selectedPhotoItems = []
+                mealPhotoLimit = AIProviderSettings.mealPhotoCaptureLimit
+                Task {
+                    var imported: [UIImage] = []
+                    for item in newValue.prefix(max(0, mealPhotoLimit - captureImages.count)) {
+                        if let data = try? await item.loadTransferable(type: Data.self),
+                           let image = UIImage(data: data) {
+                            imported.append(image)
+                        }
+                    }
+                    if !imported.isEmpty {
+                        captureImages = Array((captureImages + imported).prefix(10))
+                        currentImage = captureImages.first
+                        currentImages = captureImages
+                        currentEmoji = nil
+                        currentFoodSource = .snapFood
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            showMultiPhotoCaptureSheet = true
+                        }
+                    }
+                }
+            }
+            .alert("Error", isPresented: $showError) {
+                Button("Retry") { retryLastRequest() }
+                Button("Cancel", role: .cancel) { retryRequest = nil }
+            } message: {
+                Text(errorMessage)
+            }
+    }
+
+    private var homeListBase: some View {
+        @Bindable var navigator = assistantNavigator
+        return Group {
             List {
                 // Week energy strip
                 Section {
@@ -1974,274 +2253,6 @@ private var dailyStepsTaskKey: String {
                         currentImages = []
                     }
                 )
-            }
-            .sheet(item: $activeSheet) { sheet in
-                switch sheet {
-                case .analyzing, .analyzingText, .lookingUpBarcode, .foodResult:
-                    // Drive content from foodLogPhase, not the captured `sheet`
-                    // value — `.sheet(item:)` will not recreate the body when
-                    // identity stays `foodLog`.
-                    Group {
-                    switch foodLogPhase {
-                    case .analyzing:
-                        AnalyzingView(image: currentImage, progressTracker: analysisProgressTracker, onCancel: cancelAnalysis)
-                    case .analyzingText:
-                        AnalyzingView(image: nil, message: String(localized: "Looking up nutrition..."), progressTracker: analysisProgressTracker, onCancel: cancelAnalysis)
-                    case .lookingUpBarcode:
-                        AnalyzingView(image: nil, message: String(localized: "Looking up barcode..."), progressTracker: analysisProgressTracker, onCancel: cancelAnalysis)
-                    case .result:
-                    if let result = currentFoodResult {
-                        FoodResultView(
-                            images: currentImages,
-                            emoji: currentEmoji,
-                            source: currentFoodSource,
-                            name: result.name,
-                            calories: result.calories,
-                            protein: result.protein,
-                            carbs: result.carbs,
-                            fat: result.fat,
-                            ingredients: result.ingredients,
-                            progressiveMeal: result.progressiveMeal,
-                            productMetadata: result.productMetadata,
-                            aiAllergens: result.aiAllergens,
-                            usesSavedBarcodeLabel: currentFoodResultUsesSavedLabel,
-                            allowsRecipeServings: !currentFoodResultIsLoggedPortion,
-                            servingSizeGrams: result.servingSizeGrams,
-                            sugar: result.sugar,
-                            addedSugar: result.addedSugar,
-                            fiber: result.fiber,
-                            saturatedFat: result.saturatedFat,
-                            monounsaturatedFat: result.monounsaturatedFat,
-                            polyunsaturatedFat: result.polyunsaturatedFat,
-                            cholesterol: result.cholesterol,
-                            caffeine: result.caffeine,
-                            supplementalNutrients: result.supplementalNutrients,
-                            sodium: result.sodium,
-                            potassium: result.potassium,
-                            transFat: result.transFat,
-                            calcium: result.calcium,
-                            iron: result.iron,
-                            magnesium: result.magnesium,
-                            zinc: result.zinc,
-                            vitaminA: result.vitaminA,
-                            vitaminC: result.vitaminC,
-                            vitaminD: result.vitaminD,
-                            vitaminB12: result.vitaminB12,
-                            vitaminE: result.vitaminE,
-                            vitaminK: result.vitaminK,
-                            folate: result.folate,
-                            omega3: result.omega3,
-                            servingUnitOptions: result.servingUnitOptions,
-                            selectedServingUnit: result.selectedServingUnit,
-                            selectedServingQuantity: result.selectedServingQuantity,
-                            servingSizeIsKnown: result.servingSizeIsKnown,
-                            logDate: logDateForSelectedDay,
-                            profile: userProfile,
-                            entriesForDate: { foodStore.entries(for: $0) },
-                            weightMetric: weightUnitRaw == "kg",
-                            onLog: { entry in
-                                if !foodStore.addEntry(entry) { showFoodLoggingBlocked = true }
-                            }
-                        )
-                    }
-                    }
-                    }
-                    .id(foodLogPhase)
-                case .editFood:
-                    if let editingEntry {
-                        EditFoodEntryView(entry: editingEntry)
-                    }
-                case .importSharedMeal:
-                    ImportSharedMealView(meals: pendingSharedMeals) { meals in
-                        let logDate = logDateForSelectedDay
-                        for meal in meals {
-                            if !foodStore.addEntry(meal.duplicatedForLogging(at: logDate, mealType: meal.mealType)) {
-                                showFoodLoggingBlocked = true
-                                break
-                            }
-                        }
-                        activeSheet = nil
-                    } onCancel: {
-                        activeSheet = nil
-                    }
-                }
-            }
-            .sheet(item: $savedMealsMode, content: { mode in
-                RecentsView(mode: mode, logDate: logDateForSelectedDay, onReview: { entry in
-                    afterLoggingPresentationDismisses {
-                        labelScanBarcode.clear()
-                        currentImages = entry.parentImageData.compactMap(UIImage.init(data:))
-                        currentImage = currentImages.first
-                        currentEmoji = entry.emoji
-                        currentFoodSource = entry.source
-                        currentFoodResult = entry.reviewAnalysis
-                        currentFoodResultUsesSavedLabel = false
-                        currentFoodResultIsLoggedPortion = RecipeServings.isLoggedPortion(options: entry.servingUnitOptions)
-                        foodLogPhase = .result
-                        activeSheet = .foodResult
-                    }
-                })
-            })
-            .sheet(isPresented: $showCopyFromDaySheet) {
-                CopyFromDaySheet(targetDate: selectedDate)
-            }
-            .sheet(isPresented: $showFastingStart) {
-                FastingStartSheet(defaultGoalMinutes: fastingDefaultGoalMinutes) { goalMinutes in
-                    startFast(goalMinutes: goalMinutes)
-                }
-            }
-            .sheet(item: $editingFastingSession) { session in
-                FastingSessionEditorView(
-                    session: session,
-                    onSave: { updated in
-                        let saved = fastingStore.update(updated)
-                        if saved { refreshFastingGoalNotification() }
-                        return saved
-                    },
-                    onEndNow: { updated in
-                        guard fastingStore.update(updated) else { return false }
-                        return endFast()
-                    },
-                    onDelete: { removed in
-                        fastingStore.delete(id: removed.id)
-                        refreshFastingGoalNotification()
-                    }
-                )
-            }
-            .sheet(isPresented: $showSiriPhrases) {
-                NavigationStack {
-                    SiriPhrasesSettingsView()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") {
-                                    showSiriPhrases = false
-                                }
-                            }
-                        }
-                }
-            }
-            .interactiveDismissDisabled(foodLogPhase.isLoading && (
-                activeSheet == .analyzing || activeSheet == .analyzingText || activeSheet == .lookingUpBarcode
-            ))
-            .photosPicker(
-                isPresented: $showPhotoPicker,
-                selection: $selectedPhotoItems,
-                maxSelectionCount: mealPhotoLimit,
-                selectionBehavior: .ordered,
-                matching: .images
-            )
-            .onChange(of: selectedPhotoItems) { oldValue, newValue in
-                guard !newValue.isEmpty else { return }
-                selectedPhotoItems = []
-                mealPhotoLimit = AIProviderSettings.mealPhotoCaptureLimit
-                Task {
-                    var imported: [UIImage] = []
-                    for item in newValue.prefix(max(0, mealPhotoLimit - captureImages.count)) {
-                        if let data = try? await item.loadTransferable(type: Data.self),
-                           let image = UIImage(data: data) {
-                            imported.append(image)
-                        }
-                    }
-                    if !imported.isEmpty {
-                        captureImages = Array((captureImages + imported).prefix(10))
-                        currentImage = captureImages.first
-                        currentImages = captureImages
-                        currentEmoji = nil
-                        currentFoodSource = .snapFood
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                            showMultiPhotoCaptureSheet = true
-                        }
-                    }
-                }
-            }
-            .alert("Error", isPresented: $showError) {
-                Button("Retry") { retryLastRequest() }
-                Button("Cancel", role: .cancel) { retryRequest = nil }
-            } message: {
-                Text(errorMessage)
-            }
-            .sheet(isPresented: $showHostedQuotaPaywall) {
-                HostedQuotaSoftPaywall(
-                    onBuyCreditsOrUpgrade: {
-                        if RevenueCatManager.shared.hasHostedEntitlement {
-                            showHostedCredits = true
-                        } else {
-                            showHostedPaywall = true
-                        }
-                    },
-                    onSwitchBYOK: {}
-                )
-            }
-            .sheet(isPresented: $showHostedPaywall) {
-                HostedPaywallView()
-            }
-            .sheet(isPresented: $showHostedCredits) {
-                HostedCreditsSheet()
-            }
-            .alert("Food logging paused", isPresented: $showFoodLoggingBlocked) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("End or cancel your active fast before logging food.")
-            }
-            .alert("Fasting Tracking off", isPresented: $showFastingQuickActionDisabled) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("Enable Fasting Tracking in Settings to use this shortcut.")
-            }
-            .sheet(isPresented: $showNutritionDetail) {
-                NutritionDetailView(date: selectedDate, homeTopNutrientsRaw: $homeTopNutrientsRaw)
-            }
-            .task { await openScreenshotNutritionIfRequested() }
-            .sheet(isPresented: $showCustomWaterLog) {
-                WaterCustomAmountSheet(unit: waterUnit, onAdd: logWater)
-            }
-            .onOpenURL { url in handleIncomingURL(url) }
-            .onAppear {
-                checkAndConsumeSharedImage()
-                prewarmFoodDestinations()
-            }
-            .task(id: quickActionRequest?.id) {
-                presentQuickActionIfPossible()
-            }
-            .task(id: foodLogMethodRequest?.id) {
-                presentFoodLogMethodIfPossible()
-            }
-            .onChange(of: activeSheet) { oldValue, newValue in
-                if oldValue != nil && newValue == nil {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        presentQuickActionIfPossible()
-                        presentFoodLogMethodIfPossible()
-                    }
-                } else {
-                    presentQuickActionIfPossible()
-                    presentFoodLogMethodIfPossible()
-                }
-            }
-            .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active {
-                    checkAndConsumeSharedImage()
-                    Task { await refreshDailySteps() }
-                    // Returned to the foreground -> replay the fill-from-zero reveal.
-                    // Gated on wasBackgrounded so transient .inactive blips (control
-                    // center, app switcher) don't retrigger it.
-                    if wasBackgrounded {
-                        launchFillEpoch += 1
-                        wasBackgrounded = false
-                    }
-                    homeBurnRefreshGeneration += 1
-                } else if newPhase == .background {
-                    wasBackgrounded = true
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .fudBarcodeAlertScanLabel)) { notification in
-                retryRequest = nil
-                openCameraForNutritionLabel(barcode: notification.object as? String)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .fudBarcodeAlertRetry)) { _ in
-                retryLastRequest()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .fudBarcodeAlertCancel)) { _ in
-                retryRequest = nil
             }
         }
     }

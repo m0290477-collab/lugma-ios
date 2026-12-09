@@ -27,7 +27,7 @@ extension Color {
 /// The user's theme gradient synced from the app; Lugma Green when absent.
 extension WidgetSnapshot {
     var themeColors: [Color] {
-        [Color(hex: themeStartHex ?? 0xFF375F), Color(hex: themeEndHex ?? 0xFF6B8A)]
+        [Color(hex: themeStartHex ?? 0x0E8C7A), Color(hex: themeEndHex ?? 0x2DBE9E)]
     }
     var themeColor: Color { themeColors[0] }
     var themeGradient: LinearGradient {

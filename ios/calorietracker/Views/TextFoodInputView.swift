@@ -11,12 +11,17 @@ struct TextFoodInputView: View {
     var onCancel: () -> Void
     var onSubmit: (String) -> Void
 
-    var placeholders = [
-        "2 eggs, toast with butter and a coffee",
-        "Chipotle burrito bowl with chicken and rice",
-        "Domino's pepperoni pizza, 2 slices",
-        "Greek yogurt with granola and blueberries",
-    ]
+    var placeholders = IraqiDishes.placeholders
+    /// Iraqi / Arab dish shortcuts under the box (food logging only).
+    var showsDishChips = true
+
+    private func addDish(_ dish: IraqiDish) {
+        let piece = IraqiDishes.entryText(dish)
+        let current = foodDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let joiner = IraqiDishes.prefersArabic ? "، " : ", "
+        let next = current.isEmpty ? piece : current + joiner + piece
+        if let draft { draft.wrappedValue = next } else { temporaryText = next }
+    }
 
     private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
@@ -52,6 +57,28 @@ struct TextFoodInputView: View {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color(.quaternarySystemFill))
             )
+
+            if showsDishChips {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(IraqiDishes.all) { dish in
+                            Button {
+                                addDish(dish)
+                            } label: {
+                                Text(verbatim: IraqiDishes.chipTitle(dish))
+                                    .font(.subheadline.weight(.medium))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(AppColors.calorie.opacity(0.14), in: Capsule())
+                                    .foregroundStyle(AppColors.calorie)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 2)
+                }
+                .accessibilityIdentifier("food.dishChips")
+            }
 
             Button {
                 onSubmit(foodDescription)

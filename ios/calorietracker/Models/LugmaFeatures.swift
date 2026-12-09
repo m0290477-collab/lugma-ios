@@ -2,7 +2,7 @@ import Foundation
 
 /// Lugma feature switches. Weekly Challenge talks to the original Fud AI server,
 /// so it stays off until Lugma runs its own leaderboard.
-enum LugmaFeatures {
+nonisolated enum LugmaFeatures {
     static let weeklyChallengeEnabled = false
     /// Fud AI's update intros (Home shortcuts, Bluetooth scale, Plus) are for its existing users.
     static let showLegacyUpdateIntros = false
